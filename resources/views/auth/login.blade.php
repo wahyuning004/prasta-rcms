@@ -2,314 +2,391 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - IzinYou</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Masuk / Daftar - PRASTA SOLUSI (IzinYou)</title>
     <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
     <link rel="apple-touch-icon" href="{{ asset('images/favicon-192.png') }}">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="https://www.google.com/recaptcha/api.js" async defer></script>
     <style>
         body { font-family: 'Inter', sans-serif; }
         .text-corporate { color: #0f172a; }
         .bg-corporate { background-color: #0f172a; }
-        .text-gold { color: #d4af37; }
-        .bg-gold { background-color: #d4af37; }
-        @keyframes float {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-6px); }
+        .input-compact {
+            transition: all 0.15s ease-in-out;
         }
-        .animate-float { animation: float 4s ease-in-out infinite; }
-        .input-field {
-            transition: all 0.2s ease;
+        .input-compact:focus {
+            box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.2);
         }
-        .input-field:focus {
-            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+        /* Scale down reCAPTCHA on small mobile viewports to prevent overflow */
+        .recaptcha-wrapper {
+            transform-origin: center center;
+            transform: scale(0.85);
+            margin: -4px 0;
+        }
+        @media (max-height: 700px) {
+            .recaptcha-wrapper {
+                transform: scale(0.78);
+                margin: -7px 0;
+            }
         }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased selection:bg-sky-500 selection:text-white relative min-h-screen flex flex-col justify-center py-12 sm:px-6 lg:px-8">
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-sky-500 selection:text-white h-[100dvh] max-h-[100dvh] overflow-hidden flex flex-col justify-center items-center px-3 py-2 sm:px-6 relative">
 
-    <!-- Decorative Background -->
+    <!-- Subtle Ambient Glows -->
     <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-200 via-slate-50 to-slate-50 z-0"></div>
-    <div class="absolute top-0 right-0 w-[500px] h-[500px] bg-sky-100 rounded-full mix-blend-multiply filter blur-3xl opacity-40 -translate-y-1/2 translate-x-1/3"></div>
-    <div class="absolute bottom-0 left-0 w-[400px] h-[400px] bg-blue-100 rounded-full mix-blend-multiply filter blur-3xl opacity-30 translate-y-1/3 -translate-x-1/4"></div>
+    <div class="absolute top-0 right-0 w-80 h-80 bg-sky-100 rounded-full mix-blend-multiply filter blur-3xl opacity-40 pointer-events-none"></div>
+    <div class="absolute bottom-0 left-0 w-72 h-72 bg-blue-100 rounded-full mix-blend-multiply filter blur-3xl opacity-30 pointer-events-none"></div>
 
-    <!-- Header: Logo + Judul -->
-    <div class="relative sm:mx-auto sm:w-full sm:max-w-md z-10">
-        <!-- Logo Prasta Solusi Indonesia -->
-        <a href="/" class="flex flex-col items-center mb-6 group cursor-pointer">
-            <div class="animate-float">
-                <div class="w-20 h-20 rounded-2xl bg-white shadow-xl border border-sky-100 flex items-center justify-center ring-4 ring-sky-50 group-hover:ring-sky-200 transition-all duration-300 p-2">
-                    <img src="{{ asset('images/logo-symbol-transparent.png') }}" alt="Prasta Solusi Indonesia" class="w-16 h-auto object-contain">
-                </div>
+    @php
+        $isRegisterTab = old('is_register') === '1' 
+            || session('active_tab') === 'register' 
+            || ($activeTab ?? 'login') === 'register' 
+            || $errors->has('name') 
+            || $errors->has('company') 
+            || $errors->has('password_confirmation') 
+            || $errors->has('terms');
+    @endphp
+
+    <!-- Main Container (Zero Scroll, Fits in 1 Viewport) -->
+    <div class="relative w-full max-w-[420px] sm:max-w-md z-10 flex flex-col my-auto">
+
+        <!-- Compact Brand Header -->
+        <a href="/" class="flex items-center justify-center gap-2.5 mb-2.5 sm:mb-3 group cursor-pointer">
+            <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-white shadow-md border border-sky-100 flex items-center justify-center p-1.5 group-hover:scale-105 transition-transform">
+                <img src="{{ asset('images/logo-symbol-transparent.png') }}" alt="Prasta Solusi" class="w-full h-full object-contain">
             </div>
-            <div class="mt-4 text-center">
-                <h1 class="font-black text-2xl text-slate-900 tracking-tight leading-tight flex items-center justify-center gap-1.5">
-                    PRASTA <span class="text-sky-600">SOLUSI</span>
+            <div class="leading-tight text-left">
+                <h1 class="font-black text-sm sm:text-base text-slate-900 tracking-tight">
+                    PRASTA <span class="text-sky-600">SOLUSI</span> INDONESIA
                 </h1>
-                <p class="text-xs text-sky-600 font-bold tracking-widest uppercase mt-1">INDONESIA &bull; RCMS</p>
-                <p class="text-[11px] text-slate-400 mt-0.5">Platform Perizinan &amp; Sertifikasi (IzinYou)</p>
+                <p class="text-[9px] sm:text-[10px] text-slate-500 font-semibold tracking-wider uppercase">Portal Resmi Perizinan (IzinYou)</p>
             </div>
         </a>
 
-        <h2 class="text-center text-2xl font-extrabold text-corporate">
-            Masuk ke Portal IzinYou
-        </h2>
-        <p class="mt-2 text-center text-sm text-slate-500">
-            Akses akun Anda untuk memantau proses perizinan dan sertifikasi
-        </p>
-    </div>
+        <!-- Card Container -->
+        <div class="bg-white px-4 py-3.5 sm:px-6 sm:py-5 shadow-xl sm:shadow-2xl rounded-2xl sm:rounded-3xl border border-slate-100/80">
 
-    <!-- Form Card -->
-    <div class="relative mt-8 sm:mx-auto sm:w-full sm:max-w-md z-10">
-        <div class="bg-white py-10 px-6 shadow-2xl rounded-3xl sm:px-10 border border-slate-100">
+            <!-- Tab Switcher: [ Masuk ] [ Daftar ] -->
+            <div class="grid grid-cols-2 p-1 bg-slate-100 rounded-xl mb-3 text-xs font-bold">
+                <button type="button" id="tabBtnLogin" onclick="switchAuthTab('login')" 
+                    class="py-1.5 rounded-lg transition-all flex items-center justify-center gap-1.5 {{ !$isRegisterTab ? 'bg-white text-corporate shadow-xs' : 'text-slate-500 hover:text-slate-800' }}">
+                    <i data-lucide="log-in" class="w-3.5 h-3.5"></i>
+                    <span>Masuk</span>
+                </button>
+                <button type="button" id="tabBtnRegister" onclick="switchAuthTab('register')" 
+                    class="py-1.5 rounded-lg transition-all flex items-center justify-center gap-1.5 {{ $isRegisterTab ? 'bg-white text-corporate shadow-xs' : 'text-slate-500 hover:text-slate-800' }}">
+                    <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+                    <span>Daftar</span>
+                </button>
+            </div>
 
-            {{-- Alert Error (jika login gagal) --}}
-            @if ($errors->any())
-                <div class="mb-6 flex items-start gap-3 bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3.5 rounded-2xl text-sm">
-                    <i data-lucide="alert-circle" class="w-5 h-5 mt-0.5 flex-shrink-0 text-rose-500"></i>
-                    <div>
-                        <p class="font-semibold mb-1">Login Gagal</p>
-                        @foreach ($errors->all() as $error)
-                            <p>{{ $error }}</p>
-                        @endforeach
-                    </div>
-                </div>
-            @endif
-
-            {{-- Alert Session Error / Middleware Redirect --}}
+            {{-- Compact Alert Notifications --}}
             @if (session('error'))
-                <div class="mb-6 flex items-start gap-3 bg-amber-50 border border-amber-200 text-amber-800 px-4 py-3 rounded-2xl text-sm">
-                    <i data-lucide="shield-alert" class="w-5 h-5 mt-0.5 flex-shrink-0 text-amber-600"></i>
-                    <div>
-                        <p class="font-semibold">Akses Terbatas</p>
-                        <p class="text-xs text-amber-700 mt-0.5">{{ session('error') }}</p>
-                    </div>
+                <div class="mb-2 py-1 px-2.5 bg-amber-50 border border-amber-200 text-amber-800 rounded-lg text-[11px] flex items-center gap-2">
+                    <i data-lucide="alert-triangle" class="w-3.5 h-3.5 text-amber-600 shrink-0"></i>
+                    <span class="truncate">{{ session('error') }}</span>
                 </div>
             @endif
 
-            {{-- Alert Success --}}
             @if (session('success'))
-                <div class="mb-6 flex items-center gap-3 bg-sky-50 border border-sky-200 text-sky-700 px-4 py-3 rounded-2xl text-sm font-medium">
-                    <i data-lucide="check-circle-2" class="w-5 h-5 flex-shrink-0"></i>
-                    {{ session('success') }}
+                <div class="mb-2 py-1 px-2.5 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-lg text-[11px] flex items-center gap-2">
+                    <i data-lucide="check-circle" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i>
+                    <span class="truncate">{{ session('success') }}</span>
                 </div>
             @endif
 
-            <form class="space-y-5" action="{{ route('login.post') }}" method="POST">
-                @csrf
+            <!-- TAB 1: FORM LOGIN (MASUK) -->
+            <div id="authLoginPane" class="{{ $isRegisterTab ? 'hidden' : 'block' }}">
+                <form class="space-y-2.5 sm:space-y-3" action="{{ route('login.post') }}" method="POST" id="loginForm">
+                    @csrf
 
-                {{-- Email / WhatsApp Phone Number --}}
-                <div>
-                    <label for="email" class="block text-sm font-semibold text-slate-700 mb-1.5 flex items-center justify-between">
-                        <span>Email atau Nomor WhatsApp</span>
-                        <span class="text-[10px] text-slate-400 font-normal">Cth: 0812xxx atau email@domain.com</span>
-                    </label>
-                    <div class="relative rounded-xl shadow-sm">
-                        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none" id="loginIconWrapper">
-                            <i data-lucide="mail" id="loginIcon" class="h-5 w-5 text-slate-400"></i>
-                        </div>
-                        <input 
-                            id="email" 
-                            name="email" 
-                            type="text" 
-                            autocomplete="username" 
-                            required 
-                            value="{{ old('email', old('login')) }}"
-                            class="input-field block w-full pl-11 pr-4 py-3 sm:text-sm border rounded-xl bg-slate-50 border-slate-200 focus:outline-none focus:border-sky-500 focus:bg-white transition-colors @error('email') border-rose-400 bg-rose-50 @enderror"
-                            placeholder="email@perusahaan.com atau 081234567890"
-                        >
-                    </div>
-                    @error('email')
-                        <p class="text-xs text-rose-500 mt-1 font-medium">{{ $message }}</p>
-                    @enderror
-                </div>
-
-                {{-- Password --}}
-                <div>
-                    <label for="password" class="block text-sm font-semibold text-slate-700 mb-1.5">
-                        Password
-                    </label>
-                    <div class="relative rounded-xl shadow-sm">
-                        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-                            <i data-lucide="lock" class="h-5 w-5 text-slate-400"></i>
-                        </div>
-                        <input 
-                            id="password" 
-                            name="password" 
-                            type="password" 
-                            autocomplete="current-password" 
-                            required 
-                            class="input-field block w-full pl-11 pr-12 py-3 sm:text-sm border rounded-xl bg-slate-50 border-slate-200 focus:outline-none focus:border-sky-500 focus:bg-white transition-colors"
-                            placeholder="••••••••"
-                        >
-                        {{-- Toggle Show/Hide Password --}}
-                        <button type="button" id="togglePassword" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-700 transition-colors">
-                            <i data-lucide="eye" id="eyeIcon" class="h-5 w-5"></i>
-                        </button>
-                    </div>
-                </div>
-
-                {{-- Remember Me & Lupa Password --}}
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-2">
-                        <input id="remember-me" name="remember-me" type="checkbox" class="h-4 w-4 text-sky-600 focus:ring-sky-500 border-slate-300 rounded cursor-pointer">
-                        <label for="remember-me" class="text-sm text-slate-600 cursor-pointer select-none">
-                            Ingat Saya
+                    <!-- Nomor WhatsApp -->
+                    <div>
+                        <label for="loginPhone" class="block text-[11px] sm:text-xs font-bold text-slate-700 mb-1">
+                            Nomor WhatsApp <span class="text-rose-500">*</span>
                         </label>
+                        <div class="relative rounded-lg shadow-xs">
+                            <div class="absolute inset-y-0 left-0 pl-2.5 sm:pl-3 flex items-center pointer-events-none">
+                                <i data-lucide="phone" class="h-4 w-4 text-sky-600"></i>
+                            </div>
+                            <input 
+                                id="loginPhone" 
+                                name="phone" 
+                                type="text" 
+                                placeholder="08xxxxxxxxxx"
+                                autocomplete="tel" 
+                                required 
+                                value="{{ old('phone', old('email', old('login'))) }}"
+                                class="input-compact block w-full pl-8 sm:pl-9 pr-3 py-1.5 sm:py-2 text-xs sm:text-sm border rounded-lg sm:rounded-xl bg-slate-50 border-slate-200 focus:outline-none focus:border-sky-500 focus:bg-white @if($errors->has('phone') || $errors->has('email')) border-rose-400 bg-rose-50 @endif"
+                            >
+                        </div>
+                        @if($errors->has('phone'))
+                            <p class="text-[10px] sm:text-xs text-rose-500 mt-0.5 font-medium">{{ $errors->first('phone') }}</p>
+                        @elseif($errors->has('email') && !$isRegisterTab)
+                            <p class="text-[10px] sm:text-xs text-rose-500 mt-0.5 font-medium">{{ $errors->first('email') }}</p>
+                        @endif
                     </div>
-                    <a href="#" class="text-sm font-semibold text-sky-600 hover:text-sky-500 transition-colors">
-                        Lupa password?
-                    </a>
-                </div>
 
-                {{-- Google reCAPTCHA v2 Checkbox --}}
-                <div class="pt-2 flex flex-col items-center justify-center">
-                    <div class="g-recaptcha scale-95 sm:scale-100 origin-center" data-sitekey="{{ config('services.recaptcha.site_key', env('RECAPTCHA_SITE_KEY', '6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI')) }}"></div>
+                    <!-- Password -->
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label for="loginPassword" class="text-[11px] sm:text-xs font-bold text-slate-700">Password <span class="text-rose-500">*</span></label>
+                            <a href="#" onclick="alert('Silakan hubungi WhatsApp Support untuk bantuan reset kata sandi.'); return false;" class="text-[10px] sm:text-[11px] text-sky-600 font-semibold hover:underline">Lupa Password?</a>
+                        </div>
+                        <div class="relative rounded-lg shadow-xs">
+                            <div class="absolute inset-y-0 left-0 pl-2.5 sm:pl-3 flex items-center pointer-events-none">
+                                <i data-lucide="lock" class="h-4 w-4 text-slate-400"></i>
+                            </div>
+                            <input 
+                                id="loginPassword" 
+                                name="password" 
+                                type="password" 
+                                autocomplete="current-password" 
+                                required 
+                                placeholder="Masukkan password"
+                                class="input-compact block w-full pl-8 sm:pl-9 pr-8 sm:pr-9 py-1.5 sm:py-2 text-xs sm:text-sm border rounded-lg sm:rounded-xl bg-slate-50 border-slate-200 focus:outline-none focus:border-sky-500 focus:bg-white"
+                            >
+                            <button type="button" onclick="togglePasswordVisibility('loginPassword', 'eyeIconLogin')" class="absolute inset-y-0 right-0 pr-2.5 sm:pr-3 flex items-center text-slate-400 hover:text-slate-700">
+                                <i data-lucide="eye" id="eyeIconLogin" class="h-4 w-4"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Remember Me -->
+                    <div class="flex items-center justify-between pt-0.5">
+                        <label class="flex items-center gap-1.5 cursor-pointer text-[11px] text-slate-600">
+                            <input type="checkbox" name="remember-me" class="rounded text-sky-600 focus:ring-0 w-3.5 h-3.5">
+                            <span>Ingat Saya</span>
+                        </label>
+                        <span class="text-[10px] text-slate-400 flex items-center gap-1">
+                            <i data-lucide="shield-check" class="w-3 h-3 text-sky-600"></i> 2FA OTP Protected
+                        </span>
+                    </div>
+
+                    <!-- reCAPTCHA v2 (Scaled Compact) -->
+                    <div class="flex justify-center my-0.5 overflow-hidden">
+                        <div class="recaptcha-wrapper">
+                            <div class="g-recaptcha" data-sitekey="{{ config('services.recaptcha.site_key', env('RECAPTCHA_SITE_KEY', '6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI')) }}"></div>
+                        </div>
+                    </div>
                     @error('g-recaptcha-response')
-                        <p class="text-xs text-rose-500 font-semibold mt-1 text-center">{{ $message }}</p>
+                        <p class="text-[10px] text-rose-500 text-center font-medium">{{ $message }}</p>
                     @enderror
-                </div>
 
-                {{-- 2FA WhatsApp Security Badge --}}
-                <div class="p-3 bg-sky-50/70 border border-sky-200/80 rounded-xl flex items-center justify-between gap-3 text-xs text-sky-800">
-                    <div class="flex items-center gap-2">
-                        <div class="w-7 h-7 rounded-lg bg-sky-600 text-white flex items-center justify-center shrink-0">
-                            <i data-lucide="shield-check" class="w-4 h-4"></i>
+                    <!-- Tombol Masuk -->
+                    <button type="submit" id="submitLoginBtn" class="w-full py-2 sm:py-2.5 bg-corporate hover:bg-slate-800 text-white font-bold text-xs sm:text-sm rounded-xl shadow-md transition-all flex items-center justify-center gap-1.5">
+                        <i data-lucide="log-in" class="w-4 h-4"></i>
+                        <span>Masuk ke Akun</span>
+                    </button>
+
+                    <p class="text-center text-[11px] text-slate-500 pt-1">
+                        Belum memiliki akun?
+                        <button type="button" onclick="switchAuthTab('register')" class="text-sky-600 font-bold hover:underline">Daftar Sekarang &rarr;</button>
+                    </p>
+                </form>
+            </div>
+
+            <!-- TAB 2: FORM REGISTER (DAFTAR) -->
+            <div id="authRegisterPane" class="{{ $isRegisterTab ? 'block' : 'hidden' }}">
+                <form class="space-y-2 sm:space-y-2.5" action="{{ route('register.post') }}" method="POST" id="registerForm">
+                    @csrf
+                    <input type="hidden" name="is_register" value="1">
+
+                    <!-- Grid Baris 1: Nama PIC & Perusahaan -->
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label for="regName" class="block text-[10px] sm:text-[11px] font-bold text-slate-700 mb-0.5">Nama PIC <span class="text-rose-500">*</span></label>
+                            <input 
+                                id="regName" 
+                                name="name" 
+                                type="text" 
+                                required 
+                                maxlength="100"
+                                value="{{ old('name') }}" 
+                                placeholder="Nama Lengkap" 
+                                class="input-compact block w-full px-2.5 py-1.5 text-xs border rounded-lg bg-slate-50 border-slate-200 focus:outline-none focus:border-sky-500 focus:bg-white @error('name') border-rose-400 bg-rose-50 @enderror"
+                            >
+                            @error('name')
+                                <p class="text-[9px] text-rose-500 mt-0.5 font-medium truncate">{{ $message }}</p>
+                            @enderror
                         </div>
                         <div>
-                            <p class="font-bold">Keamanan Akun Berlapis (2FA)</p>
-                            <p class="text-[11px] text-sky-600">Verifikasi WhatsApp OTP otomatis saat masuk/transaksi</p>
+                            <label for="regCompany" class="block text-[10px] sm:text-[11px] font-bold text-slate-700 mb-0.5">Perusahaan <span class="text-rose-500">*</span></label>
+                            <input 
+                                id="regCompany" 
+                                name="company" 
+                                type="text" 
+                                required 
+                                maxlength="150"
+                                value="{{ old('company') }}" 
+                                placeholder="PT / CV Mitra" 
+                                class="input-compact block w-full px-2.5 py-1.5 text-xs border rounded-lg bg-slate-50 border-slate-200 focus:outline-none focus:border-sky-500 focus:bg-white @error('company') border-rose-400 bg-rose-50 @enderror"
+                            >
+                            @error('company')
+                                <p class="text-[9px] text-rose-500 mt-0.5 font-medium truncate">{{ $message }}</p>
+                            @enderror
                         </div>
                     </div>
-                    <button type="button" onclick="document.getElementById('otpModalLogin').classList.remove('hidden')" class="px-2.5 py-1 bg-white hover:bg-sky-100 text-sky-700 font-semibold border border-sky-300 rounded-lg text-[11px] transition shrink-0">
-                        Info
+
+                    <!-- Grid Baris 2: Email & WhatsApp -->
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label for="regEmail" class="block text-[10px] sm:text-[11px] font-bold text-slate-700 mb-0.5">Email Kantor <span class="text-rose-500">*</span></label>
+                            <input 
+                                id="regEmail" 
+                                name="email" 
+                                type="email" 
+                                required 
+                                value="{{ old('email') }}" 
+                                placeholder="pic@ptmitra.com" 
+                                class="input-compact block w-full px-2.5 py-1.5 text-xs border rounded-lg bg-slate-50 border-slate-200 focus:outline-none focus:border-sky-500 focus:bg-white @if($isRegisterTab && $errors->has('email')) border-rose-400 bg-rose-50 @endif"
+                            >
+                            @if($isRegisterTab && $errors->has('email'))
+                                <p class="text-[9px] text-rose-500 mt-0.5 font-medium truncate">{{ $errors->first('email') }}</p>
+                            @endif
+                        </div>
+                        <div>
+                            <label for="regPhone" class="block text-[10px] sm:text-[11px] font-bold text-slate-700 mb-0.5">No. WhatsApp <span class="text-rose-500">*</span></label>
+                            <input 
+                                id="regPhone" 
+                                name="phone" 
+                                type="tel" 
+                                required 
+                                value="{{ old('phone') }}" 
+                                placeholder="08xxxxxxxxxx" 
+                                class="input-compact block w-full px-2.5 py-1.5 text-xs border rounded-lg bg-slate-50 border-slate-200 focus:outline-none focus:border-sky-500 focus:bg-white @if($isRegisterTab && $errors->has('phone')) border-rose-400 bg-rose-50 @endif"
+                            >
+                            @if($isRegisterTab && $errors->has('phone'))
+                                <p class="text-[9px] text-rose-500 mt-0.5 font-medium truncate">{{ $errors->first('phone') }}</p>
+                            @endif
+                        </div>
+                    </div>
+
+                    <!-- Grid Baris 3: Password & Konfirmasi -->
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label for="regPassword" class="block text-[10px] sm:text-[11px] font-bold text-slate-700 mb-0.5">Password <span class="text-rose-500">*</span></label>
+                            <div class="relative">
+                                <input 
+                                    id="regPassword" 
+                                    name="password" 
+                                    type="password" 
+                                    required 
+                                    placeholder="Min. 8 kar" 
+                                    class="input-compact block w-full px-2.5 py-1.5 text-xs border rounded-lg bg-slate-50 border-slate-200 focus:outline-none focus:border-sky-500 focus:bg-white @error('password') border-rose-400 bg-rose-50 @enderror"
+                                >
+                            </div>
+                            @error('password')
+                                <p class="text-[9px] text-rose-500 mt-0.5 font-medium truncate">{{ $message }}</p>
+                            @enderror
+                        </div>
+                        <div>
+                            <label for="regConfirm" class="block text-[10px] sm:text-[11px] font-bold text-slate-700 mb-0.5">Konfirmasi <span class="text-rose-500">*</span></label>
+                            <div class="relative">
+                                <input 
+                                    id="regConfirm" 
+                                    name="password_confirmation" 
+                                    type="password" 
+                                    required 
+                                    placeholder="Ulangi pass" 
+                                    class="input-compact block w-full px-2.5 py-1.5 text-xs border rounded-lg bg-slate-50 border-slate-200 focus:outline-none focus:border-sky-500 focus:bg-white"
+                                >
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Terms Checkbox -->
+                    <div class="flex items-start gap-1.5 pt-0.5 text-[10px] text-slate-500 leading-tight">
+                        <input id="terms" name="terms" type="checkbox" required checked class="h-3.5 w-3.5 mt-0.5 text-sky-600 rounded">
+                        <label for="terms" class="cursor-pointer select-none">
+                            Saya setuju dengan <a href="#" class="text-sky-600 font-bold hover:underline">Syarat &amp; Ketentuan</a> serta Kebijakan Privasi IzinYou.
+                        </label>
+                    </div>
+
+                    <!-- reCAPTCHA v2 (Scaled Compact) -->
+                    <div class="flex justify-center my-0.5 overflow-hidden">
+                        <div class="recaptcha-wrapper">
+                            <div class="g-recaptcha" data-sitekey="{{ config('services.recaptcha.site_key', env('RECAPTCHA_SITE_KEY', '6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI')) }}"></div>
+                        </div>
+                    </div>
+
+                    <!-- Tombol Daftar -->
+                    <button type="submit" id="submitRegBtn" class="w-full py-2 sm:py-2.5 bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs sm:text-sm rounded-xl shadow-md transition-all flex items-center justify-center gap-1.5">
+                        <i data-lucide="user-plus" class="w-4 h-4"></i>
+                        <span>Daftarkan Akun Klien</span>
                     </button>
-                </div>
 
-                {{-- Submit Button --}}
-                <div class="pt-1">
-                    <button 
-                        type="submit" 
-                        id="submitBtn"
-                        class="w-full flex justify-center items-center gap-2 py-3.5 px-4 border border-transparent rounded-xl shadow-md text-sm font-bold text-white bg-sky-600 hover:bg-sky-500 shadow-lg shadow-sky-600/25 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-sky-500 transition-all duration-300 active:scale-[0.98]"
-                    >
-                        <i data-lucide="log-in" class="w-4 h-4"></i>
-                        Masuk Sistem
-                    </button>
-                </div>
-            </form>
-
-            {{-- Register Link --}}
-            <div class="mt-6 text-center text-sm">
-                <span class="text-slate-500">Belum punya akun klien?</span>
-                <a href="{{ route('register') }}" class="font-bold text-sky-600 hover:text-sky-500 ml-1 transition-colors">Daftar Sekarang</a>
-            </div>
-
-            {{-- Info Divider --}}
-            <div class="mt-6 pt-6 border-t border-slate-100">
-                <p class="text-center text-xs text-slate-400 leading-relaxed">
-                    Masuk menggunakan email & password akun yang terdaftar di sistem IzinYou.<br>
-                    Platform ini dioperasikan resmi oleh <strong>CV Prasta Solusi Indonesia</strong>.
-                </p>
+                    <p class="text-center text-[11px] text-slate-500 pt-0.5">
+                        Sudah punya akun?
+                        <button type="button" onclick="switchAuthTab('login')" class="text-sky-600 font-bold hover:underline">Masuk di Sini &rarr;</button>
+                    </p>
+                </form>
             </div>
         </div>
 
-        {{-- Back to Home --}}
-        <div class="text-center mt-6">
-            <a href="/" class="text-sm text-slate-500 hover:text-corporate font-medium transition-colors inline-flex items-center gap-1.5">
-                <i data-lucide="arrow-left" class="w-4 h-4"></i>
-                Kembali ke Halaman Utama IzinYou
-            </a>
-        </div>
+        <!-- Footer Note -->
+        <p class="text-center text-[10px] text-slate-400 mt-2">
+            &copy; {{ date('Y') }} PT Prasta Solusi Indonesia &bull; Terproteksi Enkripsi SSL &amp; 2FA WhatsApp
+        </p>
     </div>
 
     <script>
         lucide.createIcons();
 
-        // Dynamic icon detection for Email vs Phone
-        const emailInput = document.getElementById('email');
-        const loginIconWrapper = document.getElementById('loginIconWrapper');
+        function switchAuthTab(tab) {
+            const loginPane = document.getElementById('authLoginPane');
+            const regPane = document.getElementById('authRegisterPane');
+            const btnLogin = document.getElementById('tabBtnLogin');
+            const btnReg = document.getElementById('tabBtnRegister');
 
-        if (emailInput && loginIconWrapper) {
-            function updateLoginIcon() {
-                const val = emailInput.value.trim();
-                // Jika diawali angka atau format nomor telepon
-                if (/^[0-9+]/.test(val)) {
-                    loginIconWrapper.innerHTML = '<i data-lucide="phone-call" class="h-5 w-5 text-sky-600"></i>';
-                } else {
-                    loginIconWrapper.innerHTML = '<i data-lucide="mail" class="h-5 w-5 text-slate-400"></i>';
+            if (tab === 'register') {
+                loginPane.classList.add('hidden');
+                loginPane.classList.remove('block');
+                regPane.classList.remove('hidden');
+                regPane.classList.add('block');
+
+                btnReg.classList.add('bg-white', 'text-corporate', 'shadow-xs');
+                btnReg.classList.remove('text-slate-500');
+                btnLogin.classList.remove('bg-white', 'text-corporate', 'shadow-xs');
+                btnLogin.classList.add('text-slate-500');
+
+                if (window.history && window.history.replaceState) {
+                    window.history.replaceState(null, null, '{{ route("register") }}');
                 }
-                lucide.createIcons();
+            } else {
+                regPane.classList.add('hidden');
+                regPane.classList.remove('block');
+                loginPane.classList.remove('hidden');
+                loginPane.classList.add('block');
+
+                btnLogin.classList.add('bg-white', 'text-corporate', 'shadow-xs');
+                btnLogin.classList.remove('text-slate-500');
+                btnReg.classList.remove('bg-white', 'text-corporate', 'shadow-xs');
+                btnReg.classList.add('text-slate-500');
+
+                if (window.history && window.history.replaceState) {
+                    window.history.replaceState(null, null, '{{ route("login") }}');
+                }
             }
-            emailInput.addEventListener('input', updateLoginIcon);
-            updateLoginIcon(); // Check initial value
+            lucide.createIcons();
         }
 
-        // Toggle show/hide password
-        const toggleBtn = document.getElementById('togglePassword');
-        const passwordInput = document.getElementById('password');
-        const eyeIcon = document.getElementById('eyeIcon');
+        function togglePasswordVisibility(inputId, iconId) {
+            const input = document.getElementById(inputId);
+            const icon = document.getElementById(iconId);
+            if (!input || !icon) return;
 
-        if (toggleBtn) {
-            toggleBtn.addEventListener('click', () => {
-                const isPassword = passwordInput.type === 'password';
-                passwordInput.type = isPassword ? 'text' : 'password';
-                eyeIcon.setAttribute('data-lucide', isPassword ? 'eye-off' : 'eye');
-                lucide.createIcons();
-            });
-        }
-
-        // Loading state on submit
-        const form = document.querySelector('form');
-        const submitBtn = document.getElementById('submitBtn');
-        if (form) {
-            form.addEventListener('submit', () => {
-                submitBtn.innerHTML = '<svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 22 6.477 22 12h-4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> Memproses...';
-                submitBtn.disabled = true;
-            });
+            const isPass = input.type === 'password';
+            input.type = isPass ? 'text' : 'password';
+            icon.setAttribute('data-lucide', isPass ? 'eye-off' : 'eye');
+            lucide.createIcons();
         }
     </script>
-    <!-- 2FA WhatsApp Info Modal -->
-    <div id="otpModalLogin" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 relative">
-            <button onclick="document.getElementById('otpModalLogin').classList.add('hidden')" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600">
-                <i data-lucide="x" class="w-5 h-5"></i>
-            </button>
-            <div class="flex items-center gap-3 mb-4">
-                <div class="w-10 h-10 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center">
-                    <i data-lucide="message-square" class="w-5 h-5"></i>
-                </div>
-                <div>
-                    <h3 class="font-bold text-slate-900">Proteksi 2-Step WhatsApp OTP</h3>
-                    <p class="text-xs text-slate-500">IzinYou Security Standard CV Prasta Solusi Indonesia</p>
-                </div>
-            </div>
-            <p class="text-xs text-slate-600 leading-relaxed mb-4">
-                Setiap akun klien dan staf internal dilindungi verifikasi WhatsApp OTP dua langkah untuk memastikan keabsahan akses data perizinan &amp; sertifikasi perusahaan, tanda tangan digital BAK, dan transaksi finansial.
-            </p>
-            <div class="space-y-2.5 text-xs text-slate-700 mb-6 bg-slate-50 p-3.5 rounded-xl border border-slate-100">
-                <div class="flex items-start gap-2">
-                    <i data-lucide="check" class="w-4 h-4 text-sky-600 mt-0.5 shrink-0"></i>
-                    <span>Kode unik 6-digit dikirim via WhatsApp Gateway resmi</span>
-                </div>
-                <div class="flex items-start gap-2">
-                    <i data-lucide="check" class="w-4 h-4 text-sky-600 mt-0.5 shrink-0"></i>
-                    <span>Kedaluwarsa otomatis dalam 5 menit demi mencegah intersepsi</span>
-                </div>
-                <div class="flex items-start gap-2">
-                    <i data-lucide="check" class="w-4 h-4 text-sky-600 mt-0.5 shrink-0"></i>
-                    <span>Tervalidasi langsung dengan nomor penanggung jawab teknis</span>
-                </div>
-            </div>
-            <button type="button" onclick="document.getElementById('otpModalLogin').classList.add('hidden')" class="w-full py-2.5 bg-corporate hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition">
-                Saya Mengerti
-            </button>
-        </div>
-    </div>
 </body>
 </html>

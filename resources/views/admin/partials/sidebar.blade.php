@@ -1,18 +1,26 @@
 @php
     $currentUser = Auth::user();
 @endphp
+<!-- Mobile Backdrop -->
+<div id="adminSidebarBackdrop" onclick="toggleAdminSidebar()" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-30 hidden lg:hidden"></div>
+
 <!-- Sidebar Admin -->
-<aside class="w-72 bg-corporate text-slate-300 flex flex-col h-full shrink-0 shadow-2xl relative z-20 transition-transform duration-300 border-r border-slate-800">
+<aside id="adminSidebar" class="fixed inset-y-0 left-0 z-40 w-72 bg-corporate text-slate-300 flex flex-col h-full shrink-0 shadow-2xl border-r border-slate-800 transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-200">
     <!-- Logo PRASTA SOLUSI -->
-    <a href="{{ route('admin.dashboard') }}" class="h-20 flex items-center px-6 border-b border-slate-800 gap-3 group">
-        <div class="w-10 h-10 rounded-xl bg-slate-900 flex items-center justify-center shadow-inner flex-shrink-0 border border-slate-700 p-1 group-hover:border-sky-500/50 transition-colors">
-            <img src="{{ asset('images/logo-symbol-transparent.png') }}" alt="Prasta Solusi" class="w-8 h-auto object-contain">
-        </div>
-        <div>
-            <h1 class="font-extrabold text-white text-base leading-tight">PRASTA SOLUSI</h1>
-            <p class="text-[10px] text-sky-400 font-semibold tracking-widest uppercase">Admin Portal &bull; RCMS</p>
-        </div>
-    </a>
+    <div class="h-20 flex items-center justify-between px-6 border-b border-slate-800">
+        <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 group">
+            <div class="w-10 h-10 rounded-xl bg-slate-900 flex items-center justify-center shadow-inner flex-shrink-0 border border-slate-700 p-1 group-hover:border-sky-500/50 transition-colors">
+                <img src="{{ asset('images/logo-symbol-transparent.png') }}" alt="Prasta Solusi" class="w-8 h-auto object-contain">
+            </div>
+            <div>
+                <h1 class="font-extrabold text-white text-base leading-tight">PRASTA SOLUSI</h1>
+                <p class="text-[10px] text-sky-400 font-semibold tracking-widest uppercase">Admin Portal &bull; RCMS</p>
+            </div>
+        </a>
+        <button type="button" onclick="toggleAdminSidebar()" class="lg:hidden text-slate-400 hover:text-white p-1">
+            <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+    </div>
 
     <!-- Menu Navigation -->
     <div class="flex-1 overflow-y-auto sidebar-scroll py-6 px-4">
@@ -72,7 +80,7 @@
                     <i data-lucide="git-merge" class="w-5 h-5"></i>
                     <span class="font-medium text-sm">Pelacakan Projek</span>
                 </div>
-                <span class="bg-sky-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">3 Aktif</span>
+                <span class="bg-sky-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">{{ $stats['activeOrders'] ?? 0 }} Aktif</span>
             </a>
             
             <!-- Transaksi Pembayaran -->
@@ -109,3 +117,14 @@
         </div>
     </div>
 </aside>
+
+<script>
+    function toggleAdminSidebar() {
+        const sidebar = document.getElementById('adminSidebar');
+        const backdrop = document.getElementById('adminSidebarBackdrop');
+        if (sidebar && backdrop) {
+            sidebar.classList.toggle('-translate-x-full');
+            backdrop.classList.toggle('hidden');
+        }
+    }
+</script>

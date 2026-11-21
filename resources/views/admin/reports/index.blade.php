@@ -50,55 +50,100 @@
         <div class="flex-1 overflow-y-auto p-8">
 
             <!-- 1. Export Action Cards -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
                 
-                <!-- Card 1: Rekapitulasi Keuangan -->
-                <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-100 shadow-sm relative overflow-hidden flex flex-col justify-between">
+                <!-- Card 1: Rekapitulasi Proyek & Transaksi Utama -->
+                <div class="bg-white rounded-3xl p-6 sm:p-7 border border-slate-100 shadow-sm relative overflow-hidden flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between mb-4">
-                            <div class="w-12 h-12 rounded-2xl bg-sky-100 text-sky-700 flex items-center justify-center">
-                                <i data-lucide="wallet" class="w-6 h-6"></i>
+                            <div class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center">
+                                <i data-lucide="layers" class="w-6 h-6"></i>
                             </div>
-                            <span class="text-xs font-bold text-sky-600 bg-sky-50 px-3 py-1 rounded-full border border-sky-100">
-                                Real-Time Database
+                            <span class="text-xs font-bold text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full border border-indigo-100">
+                                Rekap Eksekutif
                             </span>
                         </div>
 
-                        <h3 class="text-lg font-bold text-corporate mb-2">Rekapitulasi Mutasi Keuangan &amp; Transaksi</h3>
+                        <h3 class="text-base font-bold text-corporate mb-2">Laporan Rekapitulasi Proyek &amp; Transaksi</h3>
                         <p class="text-xs text-slate-500 leading-relaxed mb-4">
-                            Laporan resmi berisi seluruh riwayat pemesanan layanan perizinan, mutasi dana masuk, verifikasi bukti transfer, dan status pembayaran dari setiap klien mitra.
+                            Laporan komprehensif berisi seluruh data pengajuan perizinan, data klien, jenis layanan, tahapan progres, estimasi nilai proyek, dan status pembayaran.
                         </p>
 
-                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100 mb-6 space-y-2 text-xs">
+                        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 mb-6 space-y-2 text-xs">
                             <div class="flex justify-between text-slate-600">
-                                <span>Total Akumulasi Transaksi:</span>
-                                <strong class="text-corporate font-bold">Rp {{ number_format($stats['totalRevenue'], 0, ',', '.') }}</strong>
-                            </div>
-                            <div class="flex justify-between text-slate-600">
-                                <span>Total Projek Diajukan:</span>
+                                <span>Total Projek Masuk:</span>
                                 <strong class="text-corporate font-bold">{{ $stats['totalOrders'] }} Pesanan</strong>
                             </div>
                             <div class="flex justify-between text-slate-600">
-                                <span>Projek Tuntas (Completed):</span>
-                                <strong class="text-sky-600 font-bold">{{ $stats['completedOrders'] }} Berhasil</strong>
+                                <span>Estimasi Nilai Projek:</span>
+                                <strong class="text-indigo-600 font-bold">Rp {{ number_format($stats['totalRevenue'], 0, ',', '.') }}</strong>
+                            </div>
+                            <div class="flex justify-between text-slate-600">
+                                <span>Status Selesai:</span>
+                                <strong class="text-emerald-600 font-bold">{{ $stats['completedOrders'] }} Berhasil</strong>
                             </div>
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-2 gap-3 pt-4 border-t border-slate-100">
-                        <a href="{{ route('admin.reports.finance.pdf') }}" target="_blank" class="flex items-center justify-center gap-2 py-3 px-4 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold shadow-md transition-all">
+                    <div class="grid grid-cols-2 gap-2 pt-4 border-t border-slate-100">
+                        <a href="{{ route('admin.reports.projects.pdf') }}" target="_blank" class="flex items-center justify-center gap-1.5 py-2.5 px-3 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold shadow-md transition-all">
                             <i data-lucide="file-text" class="w-4 h-4"></i>
                             Ekspor PDF
                         </a>
-                        <a href="{{ route('admin.reports.finance.excel') }}" class="flex items-center justify-center gap-2 py-3 px-4 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-bold shadow-md transition-all">
+                        <a href="{{ route('admin.reports.projects.excel') }}" class="flex items-center justify-center gap-1.5 py-2.5 px-3 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-bold shadow-md transition-all">
                             <i data-lucide="sheet" class="w-4 h-4"></i>
                             Ekspor Excel
                         </a>
                     </div>
                 </div>
 
-                <!-- Card 2: Laporan Mutu & Kepatuhan Standar -->
-                <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-100 shadow-sm relative overflow-hidden flex flex-col justify-between">
+                <!-- Card 2: Rekapitulasi Keuangan -->
+                <div class="bg-white rounded-3xl p-6 sm:p-7 border border-slate-100 shadow-sm relative overflow-hidden flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-12 h-12 rounded-2xl bg-sky-100 text-sky-700 flex items-center justify-center">
+                                <i data-lucide="wallet" class="w-6 h-6"></i>
+                            </div>
+                            <span class="text-xs font-bold text-sky-600 bg-sky-50 px-3 py-1 rounded-full border border-sky-100">
+                                Mutasi Keuangan
+                            </span>
+                        </div>
+
+                        <h3 class="text-base font-bold text-corporate mb-2">Rekapitulasi Mutasi Keuangan &amp; Transaksi</h3>
+                        <p class="text-xs text-slate-500 leading-relaxed mb-4">
+                            Laporan resmi berisi seluruh riwayat pemesanan layanan perizinan, mutasi dana masuk, verifikasi bukti transfer, dan status pembayaran dari setiap klien mitra.
+                        </p>
+
+                        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 mb-6 space-y-2 text-xs">
+                            <div class="flex justify-between text-slate-600">
+                                <span>Akumulasi Transaksi:</span>
+                                <strong class="text-corporate font-bold">Rp {{ number_format($stats['totalRevenue'], 0, ',', '.') }}</strong>
+                            </div>
+                            <div class="flex justify-between text-slate-600">
+                                <span>Total Transaksi:</span>
+                                <strong class="text-corporate font-bold">{{ $stats['totalOrders'] }} Pesanan</strong>
+                            </div>
+                            <div class="flex justify-between text-slate-600">
+                                <span>Status Transaksi Sukses:</span>
+                                <strong class="text-sky-600 font-bold">{{ $stats['completedOrders'] }} Berhasil</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 pt-4 border-t border-slate-100">
+                        <a href="{{ route('admin.reports.finance.pdf') }}" target="_blank" class="flex items-center justify-center gap-1.5 py-2.5 px-3 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold shadow-md transition-all">
+                            <i data-lucide="file-text" class="w-4 h-4"></i>
+                            Ekspor PDF
+                        </a>
+                        <a href="{{ route('admin.reports.finance.excel') }}" class="flex items-center justify-center gap-1.5 py-2.5 px-3 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-bold shadow-md transition-all">
+                            <i data-lucide="sheet" class="w-4 h-4"></i>
+                            Ekspor Excel
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Card 3: Laporan Mutu & Kepatuhan Standar -->
+                <div class="bg-white rounded-3xl p-6 sm:p-7 border border-slate-100 shadow-sm relative overflow-hidden flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between mb-4">
                             <div class="w-12 h-12 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center">
@@ -109,35 +154,35 @@
                             </span>
                         </div>
 
-                        <h3 class="text-lg font-bold text-corporate mb-2">Laporan Mutu Layanan &amp; Kepatuhan Regulasi</h3>
+                        <h3 class="text-base font-bold text-corporate mb-2">Laporan Mutu Layanan &amp; Kepatuhan Regulasi</h3>
                         <p class="text-xs text-slate-500 leading-relaxed mb-4">
                             Laporan analisis pengendalian mutu proses perizinan (SOP Kemenkes, BPOM, Sertifikasi Halal BPJPH, CDOB), evaluasi revisi dokumen teknis, dan kepuasan mitra.
                         </p>
 
-                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100 mb-6 space-y-2 text-xs">
+                        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 mb-6 space-y-2 text-xs">
                             <div class="flex justify-between text-slate-600">
                                 <span>Dokumen Teruji Valid:</span>
                                 <strong class="text-blue-600 font-bold">{{ $stats['approvedDocs'] }} dari {{ $stats['totalDocs'] }} Berkas</strong>
                             </div>
                             <div class="flex justify-between text-slate-600">
-                                <span>Skor Kepuasan Klien (NPS):</span>
+                                <span>Skor Kepuasan Klien:</span>
                                 <strong class="text-amber-500 font-bold flex items-center gap-1">
                                     <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i> {{ $stats['avgRating'] }} / 5.0
                                 </strong>
                             </div>
                             <div class="flex justify-between text-slate-600">
-                                <span>Pemenuhan SLA Target:</span>
+                                <span>Pemenuhan SLA:</span>
                                 <strong class="text-sky-600 font-bold">98.4% Tepat Waktu</strong>
                             </div>
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-2 gap-3 pt-4 border-t border-slate-100">
-                        <a href="{{ route('admin.reports.quality.pdf') }}" target="_blank" class="flex items-center justify-center gap-2 py-3 px-4 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold shadow-md transition-all">
+                    <div class="grid grid-cols-2 gap-2 pt-4 border-t border-slate-100">
+                        <a href="{{ route('admin.reports.quality.pdf') }}" target="_blank" class="flex items-center justify-center gap-1.5 py-2.5 px-3 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold shadow-md transition-all">
                             <i data-lucide="file-text" class="w-4 h-4"></i>
                             Ekspor PDF
                         </a>
-                        <a href="{{ route('admin.reports.quality.excel') }}" class="flex items-center justify-center gap-2 py-3 px-4 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-bold shadow-md transition-all">
+                        <a href="{{ route('admin.reports.quality.excel') }}" class="flex items-center justify-center gap-1.5 py-2.5 px-3 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-bold shadow-md transition-all">
                             <i data-lucide="sheet" class="w-4 h-4"></i>
                             Ekspor Excel
                         </a>
