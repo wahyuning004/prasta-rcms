@@ -24,6 +24,38 @@ class WhatsAppService
         return $cleaned;
     }
 
+    public static function sendMessage(string $phone, string $message): array
+    {
+        $formattedPhone = self::formatPhoneNumber($phone);
+        $apiToken = config('services.whatsapp.token', env('WHATSAPP_API_TOKEN'));
+        $gatewayUrl = config('services.whatsapp.url', env('WHATSAPP_GATEWAY_URL', 'https://api.fonnte.com/send'));
+
+        Log::info("WhatsApp Gateway dispatch to [{$formattedPhone}]: {$message}");
+
+        if (! empty($apiToken)) {
+            try {
+                $response = Http::timeout(10)
+                    ->withHeaders([
+                        'Authorization' => $apiToken,
+                    ])
+                    ->asForm()
+                    ->post($gatewayUrl, [
+                        'target' => $formattedPhone,
+                        'phone' => $formattedPhone,
+                        'message' => $message,
+                    ]);
+
+                if ($response->successful()) {
+                    return ['success' => true, 'response' => $response->json()];
+                }
+            } catch (\Throwable $e) {
+                Log::warning('WhatsApp Gateway error: '.$e->getMessage());
+            }
+        }
+
+        return ['success' => true, 'simulated' => true];
+    }
+
     /**
      * Kirim pesan OTP 6-digit via WhatsApp API / Gateway.
      */

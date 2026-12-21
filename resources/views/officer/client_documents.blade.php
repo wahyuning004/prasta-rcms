@@ -20,25 +20,25 @@
         .sidebar-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased selection:bg-blue-600 selection:text-white flex h-screen overflow-hidden">
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-blue-600 selection:text-white min-h-screen flex flex-col lg:flex-row overflow-x-hidden">
 
     <!-- Dark Sidebar Officer -->
     @include('officer.partials.sidebar')
 
     <!-- Main Content Area -->
-    <main class="flex-1 flex flex-col h-screen overflow-hidden bg-slate-50/60">
+    <main class="flex-1 min-w-0 min-h-screen flex flex-col bg-slate-50/60">
         
         <!-- Header -->
-        <header class="h-20 bg-white border-b border-slate-200 flex items-center justify-between px-8 shrink-0 relative z-10">
-            <div class="flex items-center gap-4">
-                <a href="{{ route('officer.documents') }}" class="p-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition" title="Kembali ke Daftar Klien">
-                    <i data-lucide="arrow-left" class="w-5 h-5"></i>
+        <header class="h-16 lg:h-18 bg-white border-b border-slate-200 flex items-center justify-between px-4 sm:px-6 shrink-0 sticky top-0 z-20">
+            <div class="flex items-center gap-3">
+                <a href="{{ route('officer.documents') }}" class="p-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition" title="Kembali ke Daftar Klien">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
                 </a>
                 <div>
                     <div class="flex items-center gap-2">
-                        <span class="text-xs font-semibold text-slate-400">Pemeriksaan Berkas Klien</span>
+                        <span class="text-[11px] font-semibold text-slate-400">Pemeriksaan Berkas</span>
                         <span class="text-slate-300">/</span>
-                        <h2 class="text-lg font-bold text-corporate flex items-center gap-2">
+                        <h2 class="text-sm sm:text-base font-bold text-corporate flex items-center gap-1.5">
                             <span>{{ $client->name }}</span>
                             @if($client->company_name)
                                 <span class="text-slate-400 font-normal">&ndash;</span>
@@ -46,18 +46,18 @@
                             @endif
                         </h2>
                     </div>
-                    <p class="text-xs text-slate-500 mt-0.5">Seluruh berkas persyaratan khusus milik klien ini diverifikasi secara terisolasi.</p>
+                    <p class="text-xs text-slate-500 mt-0.5 hidden sm:block">Seluruh berkas persyaratan khusus milik klien ini diverifikasi secara terisolasi.</p>
                 </div>
             </div>
 
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-2.5">
                 @include('partials.notification-dropdown')
-                <a href="{{ route('officer.documents') }}" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
-                    <i data-lucide="users" class="w-4 h-4 text-blue-400"></i>
+                <a href="{{ route('officer.documents') }}" class="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
+                    <i data-lucide="users" class="w-3.5 h-3.5 text-blue-400"></i>
                     <span>Daftar Klien</span>
                 </a>
-                <a href="{{ route('officer.dashboard') }}" class="px-4 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
-                    <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+                <a href="{{ route('officer.dashboard') }}" class="px-3 py-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
+                    <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i>
                     <span>Dasbor</span>
                 </a>
             </div>
@@ -66,12 +66,12 @@
         <!-- Flash Messages -->
         @include('officer.partials.alerts')
 
-        <!-- Scrollable Content -->
-        <div class="flex-1 overflow-y-auto p-8 space-y-6 sidebar-scroll">
+        <!-- Content -->
+        <div class="flex-1 p-4 sm:p-6 space-y-4">
             
             <!-- 1. KARTU IDENTITAS KLIEN & STATUS PEMERIKSAAN -->
-            <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm relative overflow-hidden">
-                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div class="bg-white rounded-2xl p-4.5 sm:p-5 border border-slate-200/80 shadow-sm relative overflow-hidden">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                     
                     <!-- Detail Klien & Perusahaan -->
                     <div class="flex items-start gap-4">
@@ -301,10 +301,10 @@
                                             <a href="{{ route('officer.documents.download', $doc->id) }}" class="p-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition" title="Unduh Berkas ({{ $doc->original_filename ?: 'Berkas' }})">
                                                 <i data-lucide="download" class="w-4 h-4"></i>
                                             </a>
-                                            <button type="button" onclick="openVerifyModal('{{ $doc->id }}', '{{ addslashes($doc->document_name ?? $doc->requirement?->document_name ?? 'Dokumen') }}', '{{ $doc->status }}', '{{ addslashes($doc->notes ?? '') }}')" class="px-2.5 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-bold flex items-center gap-1 shadow-sm transition">
+                                            <a href="{{ route('officer.documents.show', $doc->id) }}" class="px-2.5 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-bold flex items-center gap-1 shadow-sm transition">
                                                 <i data-lucide="clipboard-check" class="w-3.5 h-3.5"></i>
                                                 <span>Kaji</span>
-                                            </button>
+                                            </a>
 
                                             <!-- Tombol Teruskan ke Legal jika berkas Lolos Validasi -->
                                             @if($doc->canBeForwardedToLegal())
@@ -364,34 +364,13 @@
             <form id="verifyDocForm" method="POST" action="">
                 @csrf
                 <div class="space-y-4">
-                    <!-- Live Audit Summary Box -->
-                    <div id="modalAuditBox" class="p-3 bg-slate-50 border border-slate-200 rounded-2xl space-y-2">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                                <i data-lucide="shield-check" class="w-4 h-4 text-blue-600"></i>
-                                <span>Audit Integritas TTD &amp; Metadata</span>
-                            </span>
-                            <span id="modalAuditScoreBadge" class="px-2 py-0.5 rounded-md font-bold text-[11px] bg-blue-50 text-blue-700 border border-blue-200">
-                                Memuat...
-                            </span>
-                        </div>
-                        <div class="space-y-1 text-[11px] text-slate-600">
-                            <p id="modalAuditSigStatus" class="flex items-center gap-1">
-                                <span class="w-1.5 h-1.5 rounded-full bg-blue-500 inline-block"></span>
-                                <span class="font-semibold text-slate-700">TTD &amp; Cap:</span> Memindai stempel &amp; tanda tangan...
-                            </p>
-                            <p id="modalAuditMetaStatus" class="flex items-center gap-1">
-                                <span class="w-1.5 h-1.5 rounded-full bg-blue-500 inline-block"></span>
-                                <span class="font-semibold text-slate-700">Metadata:</span> Memeriksa software pembuat &amp; SHA-256...
-                            </p>
-                        </div>
-                        <div class="pt-1 flex items-center justify-between border-t border-slate-200/60">
-                            <span id="modalShaShort" class="font-mono text-[10px] text-slate-400 truncate max-w-[200px]">SHA-256: -</span>
-                            <a id="modalFullReviewLink" href="#" target="_blank" class="text-[11px] text-blue-600 font-bold hover:underline flex items-center gap-0.5">
-                                <span>Buka Audit Lengkap</span>
-                                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
-                            </a>
-                        </div>
+                    <!-- Tautan Detail Dokumen -->
+                    <div class="p-3 bg-slate-50 border border-slate-200 rounded-2xl flex items-center justify-between text-xs">
+                        <span class="text-slate-600">Periksa berkas yang diunggah pelanggan sebelum menentukan status.</span>
+                        <a id="modalFullReviewLink" href="#" target="_blank" class="text-[11px] text-blue-600 font-bold hover:underline flex items-center gap-0.5 shrink-0">
+                            <span>Lihat Detail</span>
+                            <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                        </a>
                     </div>
 
                     <!-- Pilihan Keputusan Status Dokumen & Officer -->
@@ -400,22 +379,12 @@
                         <div class="grid grid-cols-2 gap-2">
                             <label class="flex items-center gap-2 p-2.5 border border-slate-200 rounded-xl cursor-pointer hover:bg-emerald-50/50 has-[:checked]:border-emerald-500 has-[:checked]:bg-emerald-50/30">
                                 <input type="radio" name="status" value="approved" id="statusApproved" class="text-emerald-600 focus:ring-emerald-500">
-                                <span class="text-xs font-bold text-emerald-800">Lolos Validasi</span>
+                                <span class="text-xs font-bold text-emerald-800">Sesuai</span>
                             </label>
 
                             <label class="flex items-center gap-2 p-2.5 border border-slate-200 rounded-xl cursor-pointer hover:bg-rose-50/50 has-[:checked]:border-rose-500 has-[:checked]:bg-rose-50/30">
                                 <input type="radio" name="status" value="rejected" id="statusRejected" class="text-rose-600 focus:ring-rose-500">
                                 <span class="text-xs font-bold text-rose-800">Perlu Revisi</span>
-                            </label>
-
-                            <label class="flex items-center gap-2 p-2.5 border border-slate-200 rounded-xl cursor-pointer hover:bg-sky-50/50 has-[:checked]:border-sky-500 has-[:checked]:bg-sky-50/30">
-                                <input type="radio" name="status" value="sedang_diperiksa" id="statusInReview" class="text-sky-600 focus:ring-sky-500">
-                                <span class="text-xs font-bold text-sky-800">Sedang Diperiksa</span>
-                            </label>
-
-                            <label class="flex items-center gap-2 p-2.5 border border-slate-200 rounded-xl cursor-pointer hover:bg-red-50/50 has-[:checked]:border-red-500 has-[:checked]:bg-red-50/30">
-                                <input type="radio" name="status" value="tidak_valid" id="statusInvalid" class="text-red-600 focus:ring-red-500">
-                                <span class="text-xs font-bold text-red-800">Tidak Valid</span>
                             </label>
                         </div>
                     </div>
@@ -427,13 +396,10 @@
                             <button type="button" onclick="insertDocNote('Stempel cap instansi buram/tidak terbaca. Mohon unggah hasil scan asli berwarna.')" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition">
                                 Stempel Buram
                             </button>
-                            <button type="button" onclick="insertDocNote('QR Code verifikasi tidak valid / tidak mengarah ke portal resmi instansi pemerintah.')" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition">
-                                QR Anomali
+                            <button type="button" onclick="insertDocNote('Dokumen tidak terbaca dengan jelas atau terpotong. Mohon unggah ulang berkas yang jelas.')" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition">
+                                Tidak Terbaca
                             </button>
-                            <button type="button" onclick="insertDocNote('Terdeteksi modifikasi digital pada metadata file berkas. Mohon kirimkan berkas PDF asli.')" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition">
-                                Metadata Modifikasi
-                            </button>
-                            <button type="button" onclick="insertDocNote('Lampiran persyaratan belum lengkap sesuai ketentuan teknis.')" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition">
+                            <button type="button" onclick="insertDocNote('Lampiran persyaratan belum lengkap sesuai ketentuan layanan.')" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition">
                                 Lampiran Kurang
                             </button>
                         </div>

@@ -224,6 +224,23 @@ class Order extends Model
     }
 
     /**
+     * Cek apakah pembayaran pesanan sudah divalidasi oleh petugas.
+     */
+    public function isPaymentVerified(): bool
+    {
+        if ($this->isCancelled()) {
+            return false;
+        }
+
+        $latest = $this->relationLoaded('latestPayment') ? $this->latestPayment : $this->latestPayment()->first();
+        if ($latest && $latest->status === 'success') {
+            return true;
+        }
+
+        return in_array($this->status, ['verified', 'processing', 'completed'], true);
+    }
+
+    /**
      * Cek apakah pesanan berstatus dibatalkan.
      */
     public function isCancelled(): bool

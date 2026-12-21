@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Concerns;
 
 use App\Models\User;
+use App\Services\NotificationService;
 use App\Services\WhatsAppService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -161,11 +162,32 @@ trait ManagesUserProfile
             'password.confirmed' => 'Konfirmasi kata sandi baru tidak cocok.',
         ]);
 
-        $request->user()->forceFill([
+        /** @var User $user */
+        $user = $request->user();
+        $user->forceFill([
             'password' => Hash::make($validated['password']),
+            'failed_login_attempts' => 0,
+            'locked_until' => null,
         ])->save();
 
+        // Beritahu pihak petugas (Dokumen & Officer) jika pelanggan mengubah kata sandi
+        if ($user->isKlien()) {
+            app(NotificationService::class)->notifyClientPasswordChanged($user, 'halaman profil');
+        }
+
+        // Kirim notifikasi otomatis ke WhatsApp pengguna
+        if ($user->phone) {
+            $changedAt = now()->timezone('Asia/Jakarta')->format('d M Y, H:i');
+            WhatsAppService::sendMessage(
+                $user->phone,
+                "Halo *{$user->name}*,\n\n"
+                ."Kata sandi akun *PRasta Solusi Indonesia (IzinYou)* Anda baru saja *berhasil diubah* melalui halaman profil pada *{$changedAt} WIB*.\n\n"
+                ."Jika Anda *tidak merasa* melakukan perubahan ini, segera hubungi petugas dokumen kami untuk mengamankan akun Anda.\n\n"
+                ."Terima kasih."
+            );
+        }
+
         return redirect()->route($redirectRoute)
-            ->with('success', 'Kata sandi akun berhasil diperbarui.');
+            ->with('success', 'Kata sandi akun berhasil diperbarui. Notifikasi telah dikirim ke WhatsApp Anda dan petugas terkait.');
     }
 }

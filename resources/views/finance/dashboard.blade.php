@@ -22,16 +22,16 @@
         .sidebar-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased selection:bg-amber-600 selection:text-white flex h-screen overflow-hidden">
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-amber-600 selection:text-white min-h-screen flex flex-col lg:flex-row overflow-x-hidden">
 
     <!-- Dark Sidebar -->
     @include('finance.partials.sidebar')
 
     <!-- Main Content Area -->
-    <main class="flex-1 flex flex-col h-screen overflow-hidden bg-slate-50/60">
+    <main class="flex-1 min-w-0 min-h-screen flex flex-col bg-slate-50/60">
         
         <!-- Header -->
-        <header class="min-h-16 lg:h-20 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between px-4 sm:px-8 py-3 lg:py-0 shrink-0 relative z-10 gap-3">
+        <header class="min-h-16 lg:h-20 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between px-4 sm:px-8 py-3 lg:py-0 shrink-0 sticky top-0 z-20 gap-3">
             <div class="flex items-center gap-3">
                 <button type="button" onclick="toggleFinanceSidebar()" class="lg:hidden p-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 shrink-0">
                     <i data-lucide="menu" class="w-5 h-5"></i>
@@ -65,75 +65,71 @@
         <!-- Flash Messages -->
         @include('finance.partials.alerts')
 
-        <!-- Scrollable Content -->
-        <div class="flex-1 overflow-y-auto p-4 sm:p-8 pt-4 space-y-6 sm:space-y-8" id="overview">
+        <!-- Content Area -->
+        <div class="flex-1 p-4 sm:p-6 lg:p-8 pt-4 space-y-6 sm:space-y-8" id="overview">
 
             <!-- 1. Statistics Cards -->
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
                 <!-- Card 1: Antrean Verifikasi -->
-                <div class="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm relative overflow-hidden group">
-                    <div class="flex justify-between items-start mb-4">
+                <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm relative overflow-hidden group">
+                    <div class="flex justify-between items-start mb-3">
                         <div>
                             <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Menunggu Verifikasi</p>
-                            <h3 class="text-3xl font-extrabold text-amber-600">{{ $stats['pendingPayments'] }}</h3>
+                            <h3 class="text-2xl sm:text-3xl font-extrabold text-amber-600">{{ $stats['pendingPayments'] }}</h3>
                         </div>
-                        <div class="w-12 h-12 bg-amber-50 text-amber-600 rounded-xl flex items-center justify-center">
-                            <i data-lucide="wallet" class="w-6 h-6"></i>
+                        <div class="w-10 h-10 sm:w-11 sm:h-11 bg-amber-50 text-amber-600 rounded-xl flex items-center justify-center shrink-0">
+                            <i data-lucide="wallet" class="w-5 h-5"></i>
                         </div>
                     </div>
-                    <div class="flex items-center justify-between text-xs">
-                        <span class="text-amber-700 font-medium">Bukti transfer masuk</span>
+                    <div class="flex items-center justify-end text-xs pt-2 border-t border-slate-50">
                         <a href="{{ route('finance.payments', ['status' => 'waiting_confirmation']) }}" class="text-amber-600 font-bold hover:underline">Periksa &rarr;</a>
                     </div>
                 </div>
 
                 <!-- Card 2: Pembayaran Terverifikasi -->
-                <div class="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm relative overflow-hidden group">
-                    <div class="flex justify-between items-start mb-4">
+                <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm relative overflow-hidden group">
+                    <div class="flex justify-between items-start mb-3">
                         <div>
                             <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Terverifikasi (Lunas)</p>
-                            <h3 class="text-3xl font-extrabold text-emerald-600">{{ $stats['verifiedPayments'] }}</h3>
+                            <h3 class="text-2xl sm:text-3xl font-extrabold text-emerald-600">{{ $stats['verifiedPayments'] }}</h3>
                         </div>
-                        <div class="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center">
-                            <i data-lucide="check-circle" class="w-6 h-6"></i>
+                        <div class="w-10 h-10 sm:w-11 sm:h-11 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center shrink-0">
+                            <i data-lucide="check-circle" class="w-5 h-5"></i>
                         </div>
                     </div>
-                    <div class="flex items-center justify-between text-xs">
-                        <span class="text-emerald-700 font-medium">Invoice terbit otomatis</span>
+                    <div class="flex items-center justify-end text-xs pt-2 border-t border-slate-50">
                         <a href="{{ route('finance.payments', ['status' => 'success']) }}" class="text-emerald-600 font-bold hover:underline">Lihat &rarr;</a>
                     </div>
                 </div>
 
                 <!-- Card 3: Total Mutasi Keuangan -->
-                <div class="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm relative overflow-hidden group">
-                    <div class="flex justify-between items-start mb-4">
+                <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm relative overflow-hidden group">
+                    <div class="flex justify-between items-start mb-3">
                         <div>
                             <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Total Mutasi Keuangan</p>
-                            <h3 class="text-2xl font-extrabold text-corporate">Rp {{ number_format($stats['totalRevenue'], 0, ',', '.') }}</h3>
+                            <h3 class="text-xl sm:text-2xl font-extrabold text-corporate">Rp {{ number_format($stats['totalRevenue'], 0, ',', '.') }}</h3>
                         </div>
-                        <div class="w-12 h-12 bg-purple-50 text-purple-600 rounded-xl flex items-center justify-center">
-                            <i data-lucide="receipt" class="w-6 h-6"></i>
+                        <div class="w-10 h-10 sm:w-11 sm:h-11 bg-purple-50 text-purple-600 rounded-xl flex items-center justify-center shrink-0">
+                            <i data-lucide="receipt" class="w-5 h-5"></i>
                         </div>
                     </div>
-                    <div class="flex items-center justify-between text-xs">
-                        <span class="text-slate-500 font-medium">Dari {{ $stats['totalOrders'] }} total pesanan</span>
+                    <div class="flex items-center justify-end text-xs pt-2 border-t border-slate-50">
                         <a href="{{ route('finance.transactions') }}" class="text-purple-600 font-bold hover:underline">Rincian &rarr;</a>
                     </div>
                 </div>
 
                 <!-- Card 4: Tagihan Belum Terbayar -->
-                <div class="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm relative overflow-hidden group">
-                    <div class="flex justify-between items-start mb-4">
+                <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm relative overflow-hidden group">
+                    <div class="flex justify-between items-start mb-3">
                         <div>
                             <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Tagihan Belum Lunas</p>
-                            <h3 class="text-2xl font-extrabold text-blue-600">Rp {{ number_format($stats['unpaidRevenue'], 0, ',', '.') }}</h3>
+                            <h3 class="text-xl sm:text-2xl font-extrabold text-blue-600">Rp {{ number_format($stats['unpaidRevenue'], 0, ',', '.') }}</h3>
                         </div>
-                        <div class="w-12 h-12 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center">
-                            <i data-lucide="clock" class="w-6 h-6"></i>
+                        <div class="w-10 h-10 sm:w-11 sm:h-11 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center shrink-0">
+                            <i data-lucide="clock" class="w-5 h-5"></i>
                         </div>
                     </div>
-                    <div class="flex items-center justify-between text-xs">
-                        <span class="text-slate-500 font-medium">Menunggu pembayaran klien</span>
+                    <div class="flex items-center justify-end text-xs pt-2 border-t border-slate-50">
                         <a href="{{ route('finance.transactions', ['payment_status' => 'unpaid']) }}" class="text-blue-600 font-bold hover:underline">Filter &rarr;</a>
                     </div>
                 </div>
@@ -163,13 +159,13 @@
 
             <!-- 2. Section: Antrean Verifikasi Pembayaran Masuk (Perlu Tindakan Segera) -->
             <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm" id="antrean-verifikasi">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-100">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4 pb-3 border-b border-slate-100">
                     <div>
                         <div class="flex items-center gap-2">
-                            <i data-lucide="wallet" class="w-6 h-6 text-amber-600"></i>
-                            <h3 class="text-lg font-bold text-corporate">Antrean Verifikasi Bukti Pembayaran Digital / Transfer</h3>
+                            <i data-lucide="wallet" class="w-5 h-5 text-amber-600"></i>
+                            <h3 class="text-base font-bold text-corporate">Antrean Verifikasi Bukti Pembayaran Digital / Transfer</h3>
                         </div>
-                        <p class="text-xs text-slate-500 mt-1">Daftar konfirmasi pembayaran dari pelanggan yang memerlukan verifikasi kelayakan dana masuk.</p>
+                        <p class="text-xs text-slate-500 mt-0.5">Daftar konfirmasi pembayaran dari pelanggan yang memerlukan verifikasi kelayakan dana masuk.</p>
                     </div>
 
                     <div class="flex items-center gap-3">
@@ -180,108 +176,82 @@
                     </div>
                 </div>
 
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr class="bg-slate-50/70 border-b border-slate-100 text-xs font-bold text-slate-400 uppercase tracking-wider">
-                                <th class="py-4 px-6">Perusahaan Klien</th>
-                                <th class="py-4 px-6">Metode &amp; Bukti</th>
-                                <th class="py-4 px-6">Nominal Bayar</th>
-                                <th class="py-4 px-6">Status</th>
-                                <th class="py-4 px-6 text-right">Aksi Verifikasi</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-slate-100 text-sm">
-                            @forelse($pendingPayments as $pay)
-                                @php
-                                    $v = $pay->verification ?? null;
-                                @endphp
-                                <tr class="hover:bg-slate-50/60 transition-colors">
-                                    <td class="py-4 px-6">
-                                        <p class="font-bold text-corporate text-xs">{{ $pay->company_name ?? '-' }}</p>
-                                        <p class="text-[11px] text-slate-500">PIC: {{ $pay->client_name ?? '-' }}</p>
-                                        <!-- Nomor Pesanan & Waktu di Bawah PIC -->
-                                        <div class="mt-1 flex items-center gap-1.5 flex-wrap">
-                                            <span class="font-mono text-[10px] font-bold bg-slate-900 text-white px-2 py-0.5 rounded-md">
-                                                {{ $pay->order_number ?? '-' }}
-                                            </span>
-                                            <span class="text-[10px] text-slate-400 font-sans font-normal">
-                                                {{ date('d M Y, H:i', strtotime($pay->created_at)) }}
-                                            </span>
-                                        </div>
-                                    </td>
-                                    <td class="py-4 px-6">
-                                        <p class="text-xs font-semibold text-slate-700">{{ $pay->payment_method ?? 'Transfer Bank' }}</p>
-                                        @if($pay->payment_proof)
-                                            <a href="{{ route('payments.proof', $pay->id) }}" target="_blank" class="inline-flex items-center gap-1 text-[11px] text-blue-600 hover:underline font-semibold mt-0.5">
-                                                <i data-lucide="image" class="w-3 h-3"></i> Buka Bukti Asli
-                                            </a>
-                                        @else
-                                            <span class="text-[11px] text-slate-400">Tanpa lampiran</span>
-                                        @endif
-                                    </td>
-                                    <td class="py-4 px-6 font-bold text-corporate text-xs">
-                                        Rp {{ number_format($pay->amount, 0, ',', '.') }}
-                                    </td>
-                                    <td class="py-4 px-6">
-                                        <div class="mb-1.5">
+                @if($pendingPayments->isEmpty())
+                    <div class="py-6 text-center text-slate-500">
+                        <div class="inline-flex items-center gap-2 text-emerald-700 bg-emerald-50 px-4 py-2.5 rounded-xl text-xs font-bold border border-emerald-200">
+                            <i data-lucide="check-check" class="w-4 h-4 text-emerald-600"></i>
+                            <span>Semua pembayaran telah terverifikasi</span>
+                        </div>
+                    </div>
+                @else
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50/70 border-b border-slate-100 text-xs font-bold text-slate-400 uppercase tracking-wider">
+                                    <th class="py-3 px-4">Perusahaan Klien</th>
+                                    <th class="py-3 px-4">Metode &amp; Bukti</th>
+                                    <th class="py-3 px-4">Nominal Bayar</th>
+                                    <th class="py-3 px-4">Status</th>
+                                    <th class="py-3 px-4 text-right">Aksi Verifikasi</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 text-sm">
+                                @foreach($pendingPayments as $pay)
+                                    @php
+                                        $v = $pay->verification ?? null;
+                                    @endphp
+                                    <tr class="hover:bg-slate-50/60 transition-colors">
+                                        <td class="py-3 px-4">
+                                            <p class="font-bold text-corporate text-xs">{{ $pay->company_name ?? '-' }}</p>
+                                            <p class="text-[11px] text-slate-500">PIC: {{ $pay->client_name ?? '-' }}</p>
+                                            <!-- Nomor Pesanan & Waktu di Bawah PIC -->
+                                            <div class="mt-1 flex items-center gap-1.5 flex-wrap">
+                                                <span class="font-mono text-[10px] font-bold bg-slate-900 text-white px-2 py-0.5 rounded-md">
+                                                    {{ $pay->order_number ?? '-' }}
+                                                </span>
+                                                <span class="text-[10px] text-slate-400 font-sans font-normal">
+                                                    {{ date('d M Y, H:i', strtotime($pay->created_at)) }}
+                                                </span>
+                                            </div>
+                                        </td>
+                                        <td class="py-3 px-4">
+                                            <p class="text-xs font-semibold text-slate-700">{{ $pay->payment_method ?? 'Transfer Bank' }}</p>
+                                            @if($pay->payment_proof)
+                                                <a href="{{ route('payments.proof', $pay->id) }}" target="_blank" class="inline-flex items-center gap-1 text-[11px] text-blue-600 hover:underline font-semibold mt-0.5">
+                                                    <i data-lucide="image" class="w-3 h-3"></i> Buka Bukti Asli
+                                                </a>
+                                            @else
+                                                <span class="text-[11px] text-slate-400">Tanpa lampiran</span>
+                                            @endif
+                                        </td>
+                                        <td class="py-3 px-4 font-bold text-corporate text-xs">
+                                            Rp {{ number_format($pay->amount, 0, ',', '.') }}
+                                        </td>
+                                        <td class="py-3 px-4">
                                             <span class="inline-flex items-center gap-1 bg-amber-50 text-amber-700 border border-amber-200 px-2.5 py-0.5 rounded-full text-xs font-bold">
                                                 <i data-lucide="clock" class="w-3.5 h-3.5"></i> Menunggu Verifikasi
                                             </span>
-                                        </div>
-
-                                        <!-- Badge Hasil Validasi Forensik Dua Arah -->
-                                        @if($v)
-                                            <button type="button" onclick="openTwoWayAuditModal({{ $pay->id }}, '{{ addslashes($pay->order_number ?? '') }}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all shadow-xs
-                                                {{ $v['badge_color'] === 'emerald' ? 'bg-emerald-100/80 text-emerald-800 hover:bg-emerald-200 border border-emerald-300/80' : ($v['badge_color'] === 'amber' ? 'bg-amber-100/80 text-amber-900 hover:bg-amber-200 border border-amber-300/80' : 'bg-rose-100/80 text-rose-900 hover:bg-rose-200 border border-rose-300/80') }}" title="Klik untuk rincian audit 2-arah">
-                                                <i data-lucide="shield-check" class="w-3 h-3"></i>
-                                                <span>Audit 2-Arah: {{ $v['overall_score'] }}% &bull; {{ $v['verdict_label'] }}</span>
-                                            </button>
-                                        @endif
-                                    </td>
-                                    <td class="py-4 px-6 text-right">
-                                        @if($pay->order?->isCancelled())
-                                            <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-rose-500 bg-rose-50 px-2.5 py-1 rounded-lg border border-rose-100">
-                                                <i data-lucide="slash" class="w-3 h-3"></i> Pesanan Dibatalkan
-                                            </span>
-                                        @else
-                                            <div class="flex items-center justify-end gap-1.5 flex-wrap">
-                                                <!-- Tombol Detail Audit 2-Arah -->
-                                                <button type="button" onclick="openTwoWayAuditModal({{ $pay->id }}, '{{ addslashes($pay->order_number ?? '') }}')" class="px-2.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-amber-400 rounded-lg text-xs font-bold flex items-center gap-1 shadow-sm transition-all" title="Periksa Validasi Forensik Dua Arah">
-                                                    <i data-lucide="scan" class="w-3.5 h-3.5"></i> Audit 2-Arah
-                                                </button>
-
-                                                <!-- Tombol Verifikasi Lunas -->
-                                                <form action="{{ route('finance.payment.verify', $pay->id) }}" method="POST" class="inline">
-                                                    @csrf
-                                                    <input type="hidden" name="status" value="success">
-                                                    <button type="submit" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold flex items-center gap-1 shadow-sm transition-all" title="Konfirmasi Lunas">
-                                                        <i data-lucide="check" class="w-3.5 h-3.5"></i> Verifikasi Lunas
+                                        </td>
+                                        <td class="py-3 px-4 text-right">
+                                            @if($pay->order?->isCancelled())
+                                                <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-rose-500 bg-rose-50 px-2.5 py-1 rounded-lg border border-rose-100">
+                                                    <i data-lucide="slash" class="w-3 h-3"></i> Pesanan Dibatalkan
+                                                </span>
+                                            @else
+                                                <div class="flex items-center justify-end gap-1.5 flex-wrap">
+                                                    <button type="button" onclick="openTwoWayAuditModal({{ $pay->id }}, '{{ addslashes($pay->order_number ?? '') }}', 'waiting_confirmation', '')" class="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all" title="Lihat Bukti Pembayaran">
+                                                        <i data-lucide="eye" class="w-3.5 h-3.5"></i> Lihat
                                                     </button>
-                                                </form>
-
-                                                <!-- Tombol Tolak Pembayaran -->
-                                                <button type="button" onclick="openRejectPaymentModal({{ $pay->id }}, '{{ addslashes($pay->order_number ?? '') }}', '{{ addslashes($v['suggested_rejection'] ?? '') }}')" class="px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-lg text-xs font-bold flex items-center gap-1 transition-all" title="Tolak Bukti">
-                                                    <i data-lucide="x" class="w-3.5 h-3.5"></i> Tolak
-                                                </button>
-                                            </div>
-                                        @endif
-                                    </td>
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="5" class="py-8 text-center text-slate-400 text-sm">
-                                        <div class="w-12 h-12 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-2">
-                                            <i data-lucide="check-check" class="w-6 h-6"></i>
-                                        </div>
-                                        <p class="font-bold text-slate-600">Semua Pembayaran Telah Terverifikasi</p>
-                                        <p class="text-xs text-slate-400 mt-1">Tidak ada antrean bukti transfer yang menunggu konfirmasi saat ini.</p>
-                                    </td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
+                                                </div>
+                                            @endif
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                @endif
+            </div>
             </div>
 
             <!-- 3. Section: Monitoring Status Pembayaran Pelanggan Terkini -->
@@ -489,6 +459,24 @@
                 @endif
             @endforeach
         };
+        @php
+            $paymentSummariesMap = $pendingPayments->mapWithKeys(fn ($p) => [
+                (string) $p->id => [
+                    'service_name' => $p->service_name ?? 'Layanan Perizinan',
+                    'company_name' => $p->company_name ?? '-',
+                    'client_name' => $p->client_name ?? '-',
+                    'client_phone' => $p->client_phone ?? '-',
+                    'invoice_number' => $p->invoice_number ?? '-',
+                    'payment_method' => $p->payment_method ?? 'Transfer Bank',
+                    'base_price' => (float) ($p->base_price ?? $p->total_cost ?? $p->amount),
+                    'discount_amount' => (float) ($p->discount_amount ?? 0),
+                    'promo_code' => $p->promo_code ?? null,
+                    'total_cost' => (float) ($p->total_cost ?? $p->amount),
+                    'amount' => (float) $p->amount,
+                ],
+            ]);
+        @endphp
+        window.paymentSummaries = @json($paymentSummariesMap);
         lucide.createIcons();
     </script>
 </body>

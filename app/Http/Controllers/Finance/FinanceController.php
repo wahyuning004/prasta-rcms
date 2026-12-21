@@ -41,7 +41,7 @@ class FinanceController extends Controller
 
         // 1. Antrean Verifikasi Pembayaran Cepat (5 Pembayaran Menunggu Konfirmasi Terkini)
         $verificationService = app(TwoWayPaymentVerificationService::class);
-        $pendingPaymentModels = Payment::with(['order.user', 'invoice'])
+        $pendingPaymentModels = Payment::with(['order.user', 'order.service', 'invoice'])
             ->where('status', 'waiting_confirmation')
             ->latest('created_at')
             ->take(6)
@@ -50,6 +50,11 @@ class FinanceController extends Controller
         $pendingPayments = $pendingPaymentModels->map(function (Payment $p) use ($verificationService) {
             $p->verification = $verificationService->verify($p);
             $p->order_number = $p->order?->order_number;
+            $p->service_name = $p->order?->service?->name ?? $p->invoice?->service_name ?? 'Layanan Perizinan';
+            $p->invoice_number = $p->invoice?->invoice_number ?? '-';
+            $p->base_price = (float) ($p->order?->base_price ?? $p->order?->total_cost ?? $p->amount);
+            $p->discount_amount = (float) ($p->order?->discount_amount ?? 0);
+            $p->promo_code = $p->order?->promo_code;
             $p->total_cost = $p->order?->total_cost;
             $p->client_name = $p->order?->user?->name;
             $p->company_name = $p->order?->user?->company_name;
@@ -136,7 +141,7 @@ class FinanceController extends Controller
         $filterStatus = $request->get('status', 'all');
         $searchTerm = trim((string) $request->get('search', ''));
 
-        $paymentsQuery = Payment::with(['order.user', 'invoice']);
+        $paymentsQuery = Payment::with(['order.user', 'order.service', 'invoice']);
 
         if ($filterStatus && $filterStatus !== 'all') {
             $paymentsQuery->where('status', $filterStatus);
@@ -164,6 +169,11 @@ class FinanceController extends Controller
         $payments = $paymentModels->map(function (Payment $p) use ($verificationService) {
             $p->verification = $verificationService->verify($p);
             $p->order_number = $p->order?->order_number;
+            $p->service_name = $p->order?->service?->name ?? $p->invoice?->service_name ?? 'Layanan Perizinan';
+            $p->invoice_number = $p->invoice?->invoice_number ?? '-';
+            $p->base_price = (float) ($p->order?->base_price ?? $p->order?->total_cost ?? $p->amount);
+            $p->discount_amount = (float) ($p->order?->discount_amount ?? 0);
+            $p->promo_code = $p->order?->promo_code;
             $p->total_cost = $p->order?->total_cost;
             $p->client_name = $p->order?->user?->name;
             $p->company_name = $p->order?->user?->company_name;

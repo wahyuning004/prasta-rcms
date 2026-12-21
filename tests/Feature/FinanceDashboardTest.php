@@ -125,7 +125,8 @@ class FinanceDashboardTest extends TestCase
             ->assertSee('ORD-2026-FN-001')
             ->assertSee('PT Mitra Sejahtera')
             ->assertSee('5.000.000')
-            ->assertSee('Verifikasi Lunas');
+            ->assertSee('Lihat')
+            ->assertSee('Terima');
     }
 
     public function test_finance_payments_queue_view_and_filtering(): void

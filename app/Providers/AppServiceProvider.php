@@ -48,5 +48,22 @@ class AppServiceProvider extends ServiceProvider
                 $view->with('currentUnreadNotificationsCount', $unreadCount);
             }
         });
+
+        View::composer('officer.partials.sidebar', function ($view) {
+            try {
+                if (Schema::hasTable('client_documents') && Schema::hasTable('orders')) {
+                    $sidebarStats = \App\Http\Controllers\Officer\OfficerController::getSidebarStats();
+                    $sidebarStats['pendingClientVerifications'] = \App\Models\User::whereIn('role', ['klien', 'klient', 'client'])
+                        ->where('account_status', \App\Models\User::STATUS_PENDING_VERIFICATION)
+                        ->count();
+                    $sidebarStats['pendingPasswordResets'] = Schema::hasTable('password_reset_requests')
+                        ? \App\Models\PasswordResetRequest::where('status', \App\Models\PasswordResetRequest::STATUS_PENDING)->count()
+                        : 0;
+                    $view->with('officerSidebarStats', $sidebarStats);
+                }
+            } catch (\Throwable) {
+                $view->with('officerSidebarStats', []);
+            }
+        });
     }
 }

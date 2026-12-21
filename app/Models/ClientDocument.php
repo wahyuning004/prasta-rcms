@@ -145,12 +145,11 @@ class ClientDocument extends Model
     public function statusLabel(): string
     {
         return match ($this->status) {
-            self::STATUS_VALID, self::STATUS_APPROVED => 'Lengkap / Valid',
+            self::STATUS_VALID, self::STATUS_APPROVED => 'Lolos Pemeriksaan Dokumen',
             self::STATUS_PERLU_REVISI, self::STATUS_REJECTED => 'Perlu Revisi',
             self::STATUS_TIDAK_VALID => 'Tidak Valid',
             self::STATUS_SEDANG_DIPERIKSA => 'Sedang Diperiksa',
-            self::STATUS_DITERUSKAN_KE_LEGAL => 'Diteruskan ke Legal',
-            self::STATUS_MENUNGGU_PROSES_LEGAL => 'Menunggu Proses Legal',
+            self::STATUS_DITERUSKAN_KE_LEGAL, self::STATUS_MENUNGGU_PROSES_LEGAL => 'Menunggu Persetujuan Legal',
             self::STATUS_DIPROSES_KE_INSTANSI => 'Sedang Diproses ke Instansi',
             self::STATUS_MENUNGGU_HASIL_INSTANSI => 'Menunggu Hasil Instansi',
             self::STATUS_DITOLAK_INSTANSI => 'Ditolak Instansi',
@@ -169,7 +168,7 @@ class ClientDocument extends Model
         return match ($this->status) {
             self::STATUS_VALID, self::STATUS_APPROVED => [
                 'code' => 'approved',
-                'label' => 'Lolos Validasi',
+                'label' => 'Lolos Pemeriksaan Dokumen',
                 'stage' => 'Dokumen & Officer',
                 'badge' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
                 'dot' => 'bg-emerald-500',
@@ -195,19 +194,12 @@ class ClientDocument extends Model
                 'badge' => 'bg-red-50 text-red-700 border-red-200',
                 'dot' => 'bg-red-500',
             ],
-            self::STATUS_DITERUSKAN_KE_LEGAL => [
+            self::STATUS_DITERUSKAN_KE_LEGAL, self::STATUS_MENUNGGU_PROSES_LEGAL => [
                 'code' => 'diteruskan_ke_legal',
-                'label' => 'Diteruskan ke Legal',
-                'stage' => 'Dokumen & Officer',
+                'label' => 'Menunggu Persetujuan Legal',
+                'stage' => 'Legal & Instansi',
                 'badge' => 'bg-indigo-50 text-indigo-700 border-indigo-200',
                 'dot' => 'bg-indigo-500',
-            ],
-            self::STATUS_MENUNGGU_PROSES_LEGAL => [
-                'code' => 'menunggu_proses_legal',
-                'label' => 'Menunggu Proses Legal',
-                'stage' => 'Legal & Instansi',
-                'badge' => 'bg-purple-50 text-purple-700 border-purple-200',
-                'dot' => 'bg-purple-500',
             ],
             self::STATUS_DIPROSES_KE_INSTANSI => [
                 'code' => 'diproses_ke_instansi',
@@ -270,16 +262,16 @@ class ClientDocument extends Model
                 'note' => $this->notes ?: 'Dokumen tidak memenuhi persyaratan dan dinyatakan tidak valid.',
             ],
             self::STATUS_VALID, self::STATUS_APPROVED => [
-                'label' => 'Lolos Validasi Dokumen',
+                'label' => 'Lolos Pemeriksaan Dokumen',
                 'badge' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
                 'note_from' => 'Dokumen & Officer',
-                'note' => 'Dokumen telah diperiksa dan divalidasi lengkap oleh Dokumen & Officer.',
+                'note' => 'Dokumen telah diperiksa dan dinyatakan lolos pemeriksaan dokumen oleh Dokumen & Officer.',
             ],
             self::STATUS_DITERUSKAN_KE_LEGAL, self::STATUS_MENUNGGU_PROSES_LEGAL => [
-                'label' => 'Diteruskan ke Proses Legal',
+                'label' => 'Menunggu Persetujuan Legal',
                 'badge' => 'bg-indigo-50 text-indigo-700 border-indigo-200',
                 'note_from' => 'Dokumen & Officer',
-                'note' => 'Dokumen telah lolos validasi Dokumen & Officer dan diteruskan untuk proses pengajuan izin ke instansi.',
+                'note' => 'Dokumen telah lolos pemeriksaan dokumen oleh Dokumen & Officer dan saat ini menunggu persetujuan bagian Legal.',
             ],
             self::STATUS_DIPROSES_KE_INSTANSI, self::STATUS_MENUNGGU_HASIL_INSTANSI => [
                 'label' => 'Sedang Diproses ke Instansi',
@@ -338,6 +330,60 @@ class ClientDocument extends Model
     public function canBeForwardedToLegal(): bool
     {
         return in_array($this->status, [self::STATUS_VALID, self::STATUS_APPROVED], true);
+    }
+
+    /**
+     * Daftar tahapan verifikasi yang telah dilalui dokumen (Tahap 1: Dokumen & Officer, Tahap 2: Legal).
+     *
+     * @return array<int, array{stage: string, label: string, badge: string}>
+     */
+    public function verificationStages(): array
+    {
+        $stages = [];
+
+        if ($this->isInLegalStage()) {
+            $stages[] = [
+                'stage' => 'Tahap 1 (Dokumen & Officer)',
+                'label' => 'Lolos Pemeriksaan Dokumen',
+                'badge' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+            ];
+
+            $stage2 = match ($this->status) {
+                self::STATUS_DIPROSES_KE_INSTANSI, self::STATUS_MENUNGGU_HASIL_INSTANSI => [
+                    'stage' => 'Tahap 2 (Bagian Legal)',
+                    'label' => 'Sedang Diproses ke Instansi',
+                    'badge' => 'bg-blue-50 text-blue-700 border-blue-200',
+                ],
+                self::STATUS_DISETUJUI_INSTANSI => [
+                    'stage' => 'Tahap 2 (Bagian Legal)',
+                    'label' => 'Disetujui Instansi',
+                    'badge' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                ],
+                self::STATUS_DITOLAK_INSTANSI => [
+                    'stage' => 'Tahap 2 (Bagian Legal)',
+                    'label' => 'Dalam Peninjauan Dokumen',
+                    'badge' => 'bg-amber-50 text-amber-700 border-amber-200',
+                ],
+                default => [
+                    'stage' => 'Tahap 2 (Bagian Legal)',
+                    'label' => 'Menunggu Persetujuan Legal',
+                    'badge' => 'bg-indigo-50 text-indigo-700 border-indigo-200',
+                ],
+            };
+
+            $stages[] = $stage2;
+
+            return $stages;
+        }
+
+        $meta = $this->customerStatusMeta();
+        $stages[] = [
+            'stage' => 'Tahap 1 (Dokumen & Officer)',
+            'label' => $meta['label'],
+            'badge' => $meta['badge'],
+        ];
+
+        return $stages;
     }
 
     /**

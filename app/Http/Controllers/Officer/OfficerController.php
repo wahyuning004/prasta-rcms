@@ -6,7 +6,9 @@ use App\Http\Controllers\Concerns\ManagesUserProfile;
 use App\Http\Controllers\Controller;
 use App\Models\ClientDocument;
 use App\Models\ClientDocumentVersion;
+use App\Models\ClientVerificationLog;
 use App\Models\Order;
+use App\Models\PasswordResetRequest;
 use App\Models\ServiceRequirement;
 use App\Models\User;
 use App\Services\DocumentAuthenticityService;
@@ -14,6 +16,7 @@ use App\Services\OrderProgressService;
 use App\Services\ProjectReportExcelService;
 use App\Services\ProjectReportPdfService;
 use App\Services\SecureDocumentStorageService;
+use App\Services\WhatsAppService;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -24,6 +27,7 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
@@ -519,19 +523,28 @@ class OfficerController extends Controller
     public function downloadDocument(int $id, SecureDocumentStorageService $storageService): BinaryFileResponse
     {
         $document = ClientDocument::with('order')->findOrFail($id);
+        $asAttachment = request()->query('mode') !== 'inline';
 
-        return $storageService->serveDocumentDownload($document, Auth::user());
+        return $storageService->serveDocumentDownload($document, Auth::user(), $asAttachment);
     }
 
     /**
-     * Unduh versi riwayat berkas persyaratan secara aman dari penyimpanan non-publik.
+     * Lihat atau unduh versi riwayat berkas persyaratan secara aman dari penyimpanan non-publik.
+     * Versi lama hanya dapat dilihat (inline preview) untuk perbandingan, tidak dapat diunduh ulang.
      */
     public function downloadVersion(int $id, int $versionId, SecureDocumentStorageService $storageService): BinaryFileResponse
     {
         $document = ClientDocument::with('order')->findOrFail($id);
         $version = ClientDocumentVersion::where('client_document_id', $document->id)->findOrFail($versionId);
 
-        return $storageService->serveVersionDownload($version, Auth::user());
+        $isInline = request()->query('mode') === 'inline';
+        $isOldVersion = (int) $version->version_number < (int) ($document->version ?? 1);
+
+        if ($isOldVersion && ! $isInline) {
+            abort(403, 'Dokumen versi lama hanya dapat dilihat untuk perbandingan, tidak dapat diunduh ulang.');
+        }
+
+        return $storageService->serveVersionDownload($version, Auth::user(), ! $isInline);
     }
 
     /**
@@ -1056,6 +1069,16 @@ class OfficerController extends Controller
     }
 
     /**
+     * Hitung statistik ringkas konsisten untuk badge sidebar Officer di seluruh halaman.
+     *
+     * @return array<string, int|float>
+     */
+    public static function getSidebarStats(): array
+    {
+        return (new self)->buildOfficerStats();
+    }
+
+    /**
      * Menghitung metrik operasional khusus antrean dokumen & tenggat waktu proyek.
      *
      * @return array<string, int|float>
@@ -1393,5 +1416,280 @@ class OfficerController extends Controller
         }
 
         return $next;
+    }
+
+    /**
+     * Halaman Verifikasi Pendaftaran Akun Klien Baru (Document & Licensing Officer).
+     */
+    public function clientVerifications(Request $request): View
+    {
+        $user = $request->user();
+        $stats = $this->buildOfficerStats();
+        $stats['pendingClientVerifications'] = User::whereIn('role', ['klien', 'klient', 'client'])
+            ->where('account_status', User::STATUS_PENDING_VERIFICATION)
+            ->count();
+        $stats['pendingPasswordResets'] = PasswordResetRequest::where('status', PasswordResetRequest::STATUS_PENDING)->count();
+
+        $statusFilter = trim((string) $request->query('status', 'all'));
+        $search = trim((string) $request->query('q', ''));
+
+        $baseQuery = User::whereIn('role', ['klien', 'klient', 'client']);
+
+        $statusCounts = [
+            'all' => (clone $baseQuery)->count(),
+            'pending_verification' => (clone $baseQuery)->where('account_status', User::STATUS_PENDING_VERIFICATION)->count(),
+            'approved' => (clone $baseQuery)->where('account_status', User::STATUS_APPROVED)->count(),
+            'rejected' => (clone $baseQuery)->where('account_status', User::STATUS_REJECTED)->count(),
+        ];
+
+        $clientsQuery = (clone $baseQuery)->with('verifier');
+
+        if (in_array($statusFilter, [User::STATUS_PENDING_VERIFICATION, User::STATUS_APPROVED, User::STATUS_REJECTED], true)) {
+            $clientsQuery->where('account_status', $statusFilter);
+        }
+
+        if ($search !== '') {
+            $like = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $search).'%';
+            $clientsQuery->where(function (Builder $q) use ($like): void {
+                $q->where('name', 'like', $like)
+                    ->orWhere('company_name', 'like', $like)
+                    ->orWhere('email', 'like', $like)
+                    ->orWhere('phone', 'like', $like);
+            });
+        }
+
+        $clients = $clientsQuery
+            ->orderByRaw("CASE WHEN account_status = 'pending_verification' THEN 0 WHEN account_status = 'rejected' THEN 1 ELSE 2 END")
+            ->latest('created_at')
+            ->paginate(20)
+            ->withQueryString();
+
+        $verificationLogs = ClientVerificationLog::with(['client', 'actor'])
+            ->latest('created_at')
+            ->limit(25)
+            ->get();
+
+        return view('officer.client_verifications', compact(
+            'user',
+            'stats',
+            'clients',
+            'statusFilter',
+            'search',
+            'statusCounts',
+            'verificationLogs'
+        ));
+    }
+
+    /**
+     * Setujui pendaftaran akun klien baru & kirim notifikasi WhatsApp.
+     */
+    public function approveClientAccount(Request $request, int $id): RedirectResponse
+    {
+        $client = User::whereIn('role', ['klien', 'klient', 'client'])->findOrFail($id);
+        $previousStatus = $client->getNormalizedAccountStatus();
+
+        $client->forceFill([
+            'account_status' => User::STATUS_APPROVED,
+            'is_staff_verified' => true,
+            'email_verified_at' => $client->email_verified_at ?? now(),
+            'verified_at' => now(),
+            'verified_by' => $request->user()->id,
+            'rejection_reason' => null,
+        ])->save();
+
+        ClientVerificationLog::create([
+            'client_user_id' => $client->id,
+            'actor_user_id' => $request->user()->id,
+            'action' => 'approved',
+            'previous_status' => $previousStatus,
+            'new_status' => User::STATUS_APPROVED,
+            'reason' => 'Akun disetujui oleh petugas dokumen & officer.',
+            'ip_address' => $request->ip(),
+            'user_agent' => substr((string) $request->userAgent(), 0, 500),
+            'created_at' => now(),
+        ]);
+
+        if ($client->phone) {
+            WhatsAppService::sendMessage(
+                $client->phone,
+                "Halo *{$client->name}*,\n\nAkun *PRasta Solusi Indonesia (IzinYou)* Anda telah *diverifikasi dan disetujui* oleh petugas dokumen kami!\n\nSilakan login kembali menggunakan nomor WhatsApp dan password Anda untuk mengakses Dashboard Pelanggan.\n\nTerima kasih."
+            );
+        }
+
+        return back()->with('success', "Akun {$client->name} berhasil disetujui dan notifikasi WhatsApp telah dikirim.");
+    }
+
+    /**
+     * Tolak pendaftaran akun klien baru dengan alasan wajib & kirim notifikasi WhatsApp.
+     */
+    public function rejectClientAccount(Request $request, int $id): RedirectResponse
+    {
+        $validated = $request->validate([
+            'rejection_reason' => ['required', 'string', 'min:5', 'max:1000'],
+        ], [
+            'rejection_reason.required' => 'Alasan penolakan wajib diisi.',
+            'rejection_reason.min' => 'Alasan penolakan minimal 5 karakter.',
+            'rejection_reason.max' => 'Alasan penolakan maksimal 1000 karakter.',
+        ]);
+
+        $client = User::whereIn('role', ['klien', 'klient', 'client'])->findOrFail($id);
+        $previousStatus = $client->getNormalizedAccountStatus();
+        $reason = trim($validated['rejection_reason']);
+
+        $client->forceFill([
+            'account_status' => User::STATUS_REJECTED,
+            'is_staff_verified' => false,
+            'verified_at' => now(),
+            'verified_by' => $request->user()->id,
+            'rejection_reason' => $reason,
+        ])->save();
+
+        ClientVerificationLog::create([
+            'client_user_id' => $client->id,
+            'actor_user_id' => $request->user()->id,
+            'action' => 'rejected',
+            'previous_status' => $previousStatus,
+            'new_status' => User::STATUS_REJECTED,
+            'reason' => $reason,
+            'ip_address' => $request->ip(),
+            'user_agent' => substr((string) $request->userAgent(), 0, 500),
+            'created_at' => now(),
+        ]);
+
+        if ($client->phone) {
+            WhatsAppService::sendMessage(
+                $client->phone,
+                "Halo *{$client->name}*,\n\nMohon maaf, pendaftaran akun *PRasta Solusi Indonesia (IzinYou)* Anda belum dapat disetujui dengan alasan:\n\"{$reason}\"\n\nSilakan login untuk melihat detail penolakan dan memperbaiki data pendaftaran Anda.\n\nTerima kasih."
+            );
+        }
+
+        return back()->with('success', "Pendaftaran akun {$client->name} telah ditolak beserta alasan penolakan.");
+    }
+
+    /**
+     * Halaman Daftar Permintaan Lupa Password (Nomor WA) untuk Petugas Dokumen & Officer.
+     */
+    public function passwordResetRequests(Request $request): View
+    {
+        $user = $request->user();
+        $stats = $this->buildOfficerStats();
+        $stats['pendingClientVerifications'] = User::whereIn('role', ['klien', 'klient', 'client'])
+            ->where('account_status', User::STATUS_PENDING_VERIFICATION)
+            ->count();
+        $stats['pendingPasswordResets'] = PasswordResetRequest::where('status', PasswordResetRequest::STATUS_PENDING)->count();
+
+        $statusFilter = trim((string) $request->query('status', 'all'));
+        $search = trim((string) $request->query('q', ''));
+
+        $baseQuery = PasswordResetRequest::query();
+
+        $statusCounts = [
+            'all' => (clone $baseQuery)->count(),
+            'pending' => (clone $baseQuery)->where('status', PasswordResetRequest::STATUS_PENDING)->count(),
+            'link_sent' => (clone $baseQuery)->where('status', PasswordResetRequest::STATUS_LINK_SENT)->count(),
+            'completed' => (clone $baseQuery)->where('status', PasswordResetRequest::STATUS_COMPLETED)->count(),
+            'rejected' => (clone $baseQuery)->where('status', PasswordResetRequest::STATUS_REJECTED)->count(),
+        ];
+
+        $requestsQuery = PasswordResetRequest::with(['user', 'handler']);
+
+        if (in_array($statusFilter, [
+            PasswordResetRequest::STATUS_PENDING,
+            PasswordResetRequest::STATUS_LINK_SENT,
+            PasswordResetRequest::STATUS_COMPLETED,
+            PasswordResetRequest::STATUS_REJECTED,
+        ], true)) {
+            $requestsQuery->where('status', $statusFilter);
+        }
+
+        if ($search !== '') {
+            $like = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $search).'%';
+            $requestsQuery->where(function (Builder $q) use ($like): void {
+                $q->where('phone', 'like', $like)
+                    ->orWhereHas('user', function (Builder $uq) use ($like): void {
+                        $uq->where('name', 'like', $like)
+                            ->orWhere('company_name', 'like', $like)
+                            ->orWhere('email', 'like', $like);
+                    });
+            });
+        }
+
+        $resetRequests = $requestsQuery
+            ->orderByRaw("CASE WHEN status = 'pending' THEN 0 WHEN status = 'link_sent' THEN 1 ELSE 2 END")
+            ->latest('created_at')
+            ->paginate(20)
+            ->withQueryString();
+
+        return view('officer.password_resets', compact(
+            'user',
+            'stats',
+            'resetRequests',
+            'statusFilter',
+            'search',
+            'statusCounts'
+        ));
+    }
+
+    /**
+     * Generate link reset password aman (berlaku 24 jam) & kirimkan ke WhatsApp pengguna.
+     */
+    public function sendPasswordResetLink(Request $request, int $id): RedirectResponse
+    {
+        $resetRequest = PasswordResetRequest::with('user')->findOrFail($id);
+
+        if (! $resetRequest->user) {
+            return back()->with('error', 'Nomor WhatsApp pada permintaan ini tidak terhubung dengan akun terdaftar mana pun.');
+        }
+
+        $token = Str::random(64);
+        $expiresAt = now()->addHours(24);
+
+        $resetRequest->forceFill([
+            'token' => $token,
+            'status' => PasswordResetRequest::STATUS_LINK_SENT,
+            'handled_by' => $request->user()->id,
+            'sent_at' => now(),
+            'expires_at' => $expiresAt,
+            'note' => 'Link perubahan password telah dibuat dan dikirim via WhatsApp.',
+        ])->save();
+
+        $resetUrl = route('password.reset.form', ['token' => $token]);
+        $clientName = $resetRequest->user->name;
+        $waMessage = "Halo *{$clientName}*,\n\n"
+            ."Petugas Dokumen *PRasta Solusi Indonesia (IzinYou)* telah memproses permintaan lupa password Anda.\n\n"
+            ."Silakan buka tautan berikut untuk membuat password baru (berlaku 24 jam):\n"
+            ."{$resetUrl}\n\n"
+            ."Jika Anda tidak merasa meminta reset password, abaikan pesan ini.\n\nTerima kasih.";
+
+        WhatsAppService::sendMessage($resetRequest->phone, $waMessage);
+
+        $waPhone = WhatsAppService::formatPhoneNumber($resetRequest->phone);
+        $waMeUrl = 'https://wa.me/'.$waPhone.'?text='.rawurlencode($waMessage);
+
+        return back()
+            ->with('success', "Link perubahan password untuk {$clientName} ({$resetRequest->phone}) berhasil dibuat dan dikirim.")
+            ->with('wa_reset_link', $resetUrl)
+            ->with('wa_me_url', $waMeUrl)
+            ->with('wa_target_name', $clientName);
+    }
+
+    /**
+     * Tolak permintaan reset password dengan catatan opsional.
+     */
+    public function rejectPasswordResetRequest(Request $request, int $id): RedirectResponse
+    {
+        $validated = $request->validate([
+            'note' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        $resetRequest = PasswordResetRequest::findOrFail($id);
+        $resetRequest->forceFill([
+            'token' => null,
+            'status' => PasswordResetRequest::STATUS_REJECTED,
+            'handled_by' => $request->user()->id,
+            'note' => ! empty($validated['note']) ? trim($validated['note']) : 'Permintaan reset password ditolak oleh petugas.',
+        ])->save();
+
+        return back()->with('success', "Permintaan reset password untuk nomor {$resetRequest->phone} telah ditolak.");
     }
 }

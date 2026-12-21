@@ -7,14 +7,21 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 #[Fillable(['name', 'email', 'password', 'role', 'phone', 'company_name', 'pic_position', 'nib', 'npwp', 'business_field', 'address', 'otp_code', 'otp_expires_at'])]
-#[Hidden(['password', 'remember_token'])]
+#[Hidden(['password', 'remember_token', 'otp_code'])]
 class User extends Authenticatable
 {
+    public const STATUS_PENDING_VERIFICATION = 'pending_verification';
+
+    public const STATUS_APPROVED = 'approved';
+
+    public const STATUS_REJECTED = 'rejected';
+
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
@@ -76,8 +83,115 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'otp_expires_at' => 'datetime',
+            'verified_at' => 'datetime',
+            'locked_until' => 'datetime',
+            'is_staff_verified' => 'boolean',
+            'failed_login_attempts' => 'integer',
             'password' => 'hashed',
         ];
+    }
+
+    /**
+     * Petugas yang menyetujui atau menolak akun ini.
+     */
+    public function verifier(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'verified_by');
+    }
+
+    /**
+     * Riwayat verifikasi akun klien ini.
+     */
+    public function verificationLogs(): HasMany
+    {
+        return $this->hasMany(ClientVerificationLog::class, 'client_user_id')->latest('created_at');
+    }
+
+    /**
+     * Riwayat percobaan login untuk akun ini.
+     */
+    public function loginAttempts(): HasMany
+    {
+        return $this->hasMany(LoginAttempt::class, 'user_id')->latest('created_at');
+    }
+
+    /**
+     * Status akun yang dinormalisasi.
+     */
+    public function getNormalizedAccountStatus(): string
+    {
+        if (! empty($this->account_status)) {
+            return (string) $this->account_status;
+        }
+
+        return ($this->is_staff_verified ?? true)
+            ? self::STATUS_APPROVED
+            : self::STATUS_PENDING_VERIFICATION;
+    }
+
+    public function isPendingVerification(): bool
+    {
+        return $this->getNormalizedAccountStatus() === self::STATUS_PENDING_VERIFICATION;
+    }
+
+    public function isAccountApproved(): bool
+    {
+        return $this->getNormalizedAccountStatus() === self::STATUS_APPROVED;
+    }
+
+    public function isAccountRejected(): bool
+    {
+        return $this->getNormalizedAccountStatus() === self::STATUS_REJECTED;
+    }
+
+    public function isLocked(): bool
+    {
+        return $this->locked_until !== null && $this->locked_until->isFuture();
+    }
+
+    public function getAccountStatusLabel(): string
+    {
+        return match ($this->getNormalizedAccountStatus()) {
+            self::STATUS_APPROVED => 'Terverifikasi',
+            self::STATUS_REJECTED => 'Ditolak',
+            default => 'Menunggu Verifikasi',
+        };
+    }
+
+    /**
+     * Daftar kolom data diri wajib yang belum dilengkapi pelanggan sebelum memesan layanan.
+     *
+     * @return array<int, string>
+     */
+    public function getMissingProfileFields(): array
+    {
+        $missing = [];
+
+        if (trim((string) $this->name) === '') {
+            $missing[] = 'Nama Lengkap (PIC)';
+        }
+        if (trim((string) $this->email) === '') {
+            $missing[] = 'Alamat Email';
+        }
+        if (trim((string) $this->phone) === '') {
+            $missing[] = 'Nomor HP / WhatsApp';
+        }
+        if (trim((string) $this->company_name) === '') {
+            $missing[] = 'Nama Perusahaan / Badan Usaha';
+        }
+        if (trim((string) $this->address) === '') {
+            $missing[] = 'Alamat Lengkap Perusahaan / Domisili';
+        }
+
+        return $missing;
+    }
+
+    /**
+     * Apakah data diri wajib pelanggan sudah lengkap untuk melakukan pemesanan layanan?
+     */
+    public function isProfileComplete(): bool
+    {
+        return empty($this->getMissingProfileFields());
     }
 
     /**

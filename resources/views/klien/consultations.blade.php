@@ -22,30 +22,30 @@
         .sidebar-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased selection:bg-sky-500 selection:text-white flex h-screen overflow-hidden">
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-sky-500 selection:text-white min-h-screen flex flex-col lg:flex-row overflow-x-hidden">
 
     @include('klien.partials.sidebar')
 
-    <main class="flex-1 flex flex-col h-screen overflow-hidden bg-slate-50/60">
+    <main class="flex-1 min-w-0 min-h-screen flex flex-col bg-slate-50/60">
         <!-- Top Header -->
-        <header class="h-20 bg-white border-b border-slate-200 flex items-center justify-between px-4 sm:px-8 shrink-0 relative z-10">
+        <header class="h-16 lg:h-18 bg-white border-b border-slate-200 flex items-center justify-between px-4 sm:px-6 shrink-0 sticky top-0 z-20">
             <div class="flex items-center gap-3 min-w-0">
                 <button type="button" onclick="toggleKlienSidebar()" class="lg:hidden p-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 shrink-0">
                     <i data-lucide="menu" class="w-5 h-5"></i>
                 </button>
                 <div class="min-w-0">
                     <div class="flex items-center gap-2">
-                        <h2 class="text-base sm:text-xl font-bold text-corporate truncate">Konsultasi Perizinan &amp; Sertifikasi</h2>
-                        <span class="hidden sm:inline-block bg-sky-100 text-sky-800 text-[11px] font-bold px-2.5 py-0.5 rounded-full truncate max-w-[200px]">{{ $user->company_name ?? 'Klien Mitra IzinYou' }}</span>
+                        <h2 class="text-base sm:text-lg font-bold text-corporate truncate">Konsultasi Perizinan &amp; Sertifikasi</h2>
+                        <span class="hidden sm:inline-block bg-sky-100 text-sky-800 text-[11px] font-bold px-2 py-0.5 rounded-full truncate max-w-[200px]">{{ $user->company_name ?? 'Klien Mitra IzinYou' }}</span>
                     </div>
                     <p class="text-xs text-slate-500 mt-0.5 hidden sm:block">Ajukan pertanyaan baru, pantau status konsultasi, dan lihat tanggapan resmi tim IzinYou.</p>
                 </div>
             </div>
 
-            <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-                <a href="{{ route('klien.dashboard') }}" class="px-3 sm:px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all">
-                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
-                    <span class="hidden sm:inline">Kembali ke Dashboard</span>
+            <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+                <a href="{{ route('klien.dashboard') }}" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all">
+                    <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+                    <span class="hidden sm:inline">Dasbor</span>
                 </a>
             </div>
         </header>
@@ -53,8 +53,8 @@
         @include('klien.partials.alerts')
 
         <!-- Scrollable Content -->
-        <div class="flex-1 overflow-y-auto scroll-smooth p-4 sm:p-8 pt-4">
-            <div class="max-w-7xl mx-auto space-y-6">
+        <div class="flex-1 p-4 sm:p-6 pt-3 space-y-4">
+            <div class="max-w-7xl mx-auto space-y-4">
 
                 <!-- Ringkasan Status Konsultasi -->
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
@@ -115,7 +115,7 @@
 
                         <div class="space-y-4">
                             @forelse ($myConsultations as $item)
-                                <div class="p-4 rounded-2xl bg-slate-50/80 border border-slate-100 space-y-3">
+                                <div id="konsultasi-{{ $item->id }}" class="p-4 rounded-2xl bg-slate-50/80 border border-slate-100 space-y-3 scroll-mt-24 target:ring-2 target:ring-sky-400">
                                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 border-b border-slate-200/60 pb-2">
                                         <h4 class="font-bold text-corporate text-xs">{{ $item->subject }}</h4>
                                         <div class="flex items-center gap-2">

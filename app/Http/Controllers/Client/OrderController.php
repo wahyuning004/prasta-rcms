@@ -99,7 +99,7 @@ class OrderController extends Controller
      */
     public function index(): View
     {
-        $orders = Order::with(['service.category', 'invoice', 'latestPayment', 'trackings', 'review', 'serviceResult'])
+        $orders = Order::with(['service.category', 'invoice', 'latestPayment', 'paymentLogs.actor', 'payments', 'trackings', 'review', 'serviceResult'])
             ->where('user_id', Auth::id())
             ->latest()
             ->paginate(10);
@@ -107,14 +107,25 @@ class OrderController extends Controller
         return view('klien.orders.index', [
             'user' => Auth::user(),
             'orders' => $orders,
+            'paymentMethods' => self::PAYMENT_METHODS,
         ]);
     }
 
     /**
      * Halaman checkout untuk layanan tertentu.
      */
-    public function showCheckout(Service $service, ServiceRequirementSyncService $requirementSync): View
+    public function showCheckout(Service $service, ServiceRequirementSyncService $requirementSync): View|RedirectResponse
     {
+        $user = Auth::user();
+
+        if (! $user->isProfileComplete()) {
+            $missing = implode(', ', $user->getMissingProfileFields());
+            session()->put('redirect_after_profile', route('klien.checkout.show', $service->slug));
+
+            return redirect()->route('klien.profile.edit')
+                ->with('warning', "Silakan lengkapi data diri & perusahaan Anda terlebih dahulu sebelum memesan layanan. Data yang belum diisi: {$missing}.");
+        }
+
         $service->load('category');
         $requirements = $requirementSync->ensureForService($service);
 
@@ -123,7 +134,7 @@ class OrderController extends Controller
             ->get();
 
         return view('klien.checkout', [
-            'user' => Auth::user(),
+            'user' => $user,
             'service' => $service,
             'requirements' => $requirements,
             'promos' => $promos,
@@ -185,6 +196,18 @@ class OrderController extends Controller
         ]);
 
         $user = Auth::user();
+
+        if (! $user->isProfileComplete()) {
+            $service = Service::find($validated['service_id']);
+            if ($service) {
+                session()->put('redirect_after_profile', route('klien.checkout.show', $service->slug));
+            }
+            $missing = implode(', ', $user->getMissingProfileFields());
+
+            return redirect()->route('klien.profile.edit')
+                ->with('warning', "Silakan lengkapi data diri & perusahaan Anda terlebih dahulu sebelum memesan layanan. Data yang belum diisi: {$missing}.");
+        }
+
         $checkoutToken = ! empty($validated['checkout_token']) ? trim($validated['checkout_token']) : null;
 
         // Cegah pesanan ganda akibat klik berulang atau refresh form dengan checkout_token sama

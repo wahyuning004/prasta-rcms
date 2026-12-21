@@ -22,72 +22,72 @@
         .sidebar-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased selection:bg-indigo-600 selection:text-white flex h-screen overflow-hidden">
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-indigo-600 selection:text-white min-h-screen flex flex-col lg:flex-row overflow-x-hidden">
 
     @include('marketing.partials.sidebar')
 
-    <main class="flex-1 flex flex-col h-screen overflow-hidden bg-slate-50/60">
+    <main class="flex-1 min-w-0 min-h-screen flex flex-col bg-slate-50/60">
 
         <!-- Header -->
-        <header class="h-20 bg-white border-b border-slate-200 flex items-center justify-between px-8 shrink-0 relative z-10">
+        <header class="h-16 lg:h-18 bg-white border-b border-slate-200 flex items-center justify-between px-4 sm:px-6 shrink-0 sticky top-0 z-20">
             <div>
                 <div class="flex items-center gap-2">
-                    <h2 class="text-xl font-bold text-corporate">Tiket, Konsultasi &amp; Live Chat</h2>
-                    <span class="bg-indigo-100 text-indigo-800 text-[11px] font-bold px-2.5 py-0.5 rounded-full">Sistem IZINYOU</span>
+                    <h2 class="text-lg font-bold text-corporate">Tiket, Konsultasi &amp; Live Chat</h2>
+                    <span class="bg-indigo-100 text-indigo-800 text-[11px] font-bold px-2 py-0.5 rounded-full">Sistem IZINYOU</span>
                 </div>
                 <p class="text-xs text-slate-500 mt-0.5">Kelola pertanyaan konsultasi gratis, inquiry formulir layanan, live chat WhatsApp, dan tanggapan resmi.</p>
             </div>
 
-            <div class="flex items-center gap-3">
-                <a href="{{ route('marketing.dashboard') }}" class="px-4 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all">
-                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
-                    <span>Ringkasan Dashboard</span>
+            <div class="flex items-center gap-2.5">
+                <a href="{{ route('marketing.dashboard') }}" class="px-3.5 py-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all">
+                    <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+                    <span>Ringkasan</span>
                 </a>
             </div>
         </header>
 
         @include('marketing.partials.alerts')
 
-        <!-- Scrollable Content -->
-        <div class="flex-1 overflow-y-auto p-8 pt-4 space-y-6" id="konsultasi">
+        <!-- Content Area -->
+        <div class="flex-1 p-4 sm:p-6 pt-3 space-y-4" id="konsultasi">
 
             <!-- Filter Bar -->
-            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-                <div class="flex flex-wrap items-center gap-2">
+            <div class="bg-white rounded-xl p-3.5 border border-slate-200/80 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-1.5">
                     <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mr-1">Sumber:</span>
                     <a href="{{ route('marketing.tickets', array_filter(['status' => $statusFilter])) }}"
-                       class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all {{ empty($sourceFilter) || $sourceFilter === 'all' ? 'bg-corporate text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
+                       class="px-2.5 py-1 rounded-lg text-xs font-bold transition-all {{ empty($sourceFilter) || $sourceFilter === 'all' ? 'bg-corporate text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
                         Semua ({{ $stats['totalConsultations'] }})
                     </a>
                     <a href="{{ route('marketing.tickets', array_filter(['source' => 'inquiry', 'status' => $statusFilter])) }}"
-                       class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all {{ $sourceFilter === 'inquiry' ? 'bg-sky-600 text-white shadow-sm' : 'bg-sky-50 text-sky-700 hover:bg-sky-100' }}">
+                       class="px-2.5 py-1 rounded-lg text-xs font-bold transition-all {{ $sourceFilter === 'inquiry' ? 'bg-sky-600 text-white shadow-sm' : 'bg-sky-50 text-sky-700 hover:bg-sky-100' }}">
                         Inquiry / Tamu ({{ $stats['serviceInquiryCount'] }})
                     </a>
                     <a href="{{ route('marketing.tickets', array_filter(['source' => 'consultation', 'status' => $statusFilter])) }}"
-                       class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all {{ $sourceFilter === 'consultation' ? 'bg-indigo-600 text-white shadow-sm' : 'bg-indigo-50 text-indigo-700 hover:bg-indigo-100' }}">
+                       class="px-2.5 py-1 rounded-lg text-xs font-bold transition-all {{ $sourceFilter === 'consultation' ? 'bg-indigo-600 text-white shadow-sm' : 'bg-indigo-50 text-indigo-700 hover:bg-indigo-100' }}">
                         Konsultasi Klien ({{ $stats['directConsultationCount'] }})
                     </a>
                 </div>
 
-                <div class="flex flex-wrap items-center gap-2">
+                <div class="flex flex-wrap items-center gap-1.5">
                     <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mr-1">Status:</span>
                     <a href="{{ route('marketing.tickets', array_filter(['source' => $sourceFilter])) }}"
-                       class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all {{ empty($statusFilter) || $statusFilter === 'all' ? 'bg-slate-800 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
+                       class="px-2.5 py-1 rounded-lg text-xs font-bold transition-all {{ empty($statusFilter) || $statusFilter === 'all' ? 'bg-slate-800 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
                         Semua Status
                     </a>
                     <a href="{{ route('marketing.tickets', array_filter(['source' => $sourceFilter, 'status' => 'pending'])) }}"
-                       class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all {{ $statusFilter === 'pending' ? 'bg-amber-600 text-white shadow-sm' : 'bg-amber-50 text-amber-800 hover:bg-amber-100' }}">
+                       class="px-2.5 py-1 rounded-lg text-xs font-bold transition-all {{ $statusFilter === 'pending' ? 'bg-amber-600 text-white shadow-sm' : 'bg-amber-50 text-amber-800 hover:bg-amber-100' }}">
                         Menunggu ({{ $stats['pendingConsultations'] }})
                     </a>
                     <a href="{{ route('marketing.tickets', array_filter(['source' => $sourceFilter, 'status' => 'responded'])) }}"
-                       class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all {{ $statusFilter === 'responded' ? 'bg-emerald-600 text-white shadow-sm' : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100' }}">
+                       class="px-2.5 py-1 rounded-lg text-xs font-bold transition-all {{ $statusFilter === 'responded' ? 'bg-emerald-600 text-white shadow-sm' : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100' }}">
                         Sudah Dijawab ({{ $stats['respondedConsultations'] }})
                     </a>
                 </div>
             </div>
 
             <!-- Queue List -->
-            <div class="space-y-4">
+            <div class="space-y-3.5">
                 @forelse ($consultations as $item)
                     @php
                         $isInquiry = $item->user_id === null || str_starts_with((string) $item->subject, 'Konsultasi Layanan:');
@@ -102,7 +102,7 @@
                             ? \Carbon\Carbon::parse($item->created_at)->translatedFormat('d M Y, H:i')
                             : '-';
                     @endphp
-                    <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm hover:border-indigo-200 transition-all">
+                    <div class="bg-white rounded-2xl p-4.5 sm:p-5 border border-slate-200/80 shadow-sm hover:border-indigo-200 transition-all">
                         <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
                             <div class="space-y-2 flex-1">
                                 <div class="flex flex-wrap items-center gap-2">

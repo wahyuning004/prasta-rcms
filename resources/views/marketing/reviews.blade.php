@@ -22,73 +22,73 @@
         .sidebar-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased selection:bg-indigo-600 selection:text-white flex h-screen overflow-hidden">
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-indigo-600 selection:text-white min-h-screen flex flex-col lg:flex-row overflow-x-hidden">
 
     @include('marketing.partials.sidebar')
 
-    <main class="flex-1 flex flex-col h-screen overflow-hidden bg-slate-50/60">
+    <main class="flex-1 min-w-0 min-h-screen flex flex-col bg-slate-50/60">
 
         <!-- Header -->
-        <header class="h-20 bg-white border-b border-slate-200 flex items-center justify-between px-8 shrink-0 relative z-10">
+        <header class="h-16 lg:h-18 bg-white border-b border-slate-200 flex items-center justify-between px-4 sm:px-6 shrink-0 sticky top-0 z-20">
             <div>
                 <div class="flex items-center gap-2">
-                    <h2 class="text-xl font-bold text-corporate">Moderasi Ulasan Klien</h2>
-                    <span class="bg-indigo-100 text-indigo-800 text-[11px] font-bold px-2.5 py-0.5 rounded-full">Sistem IZINYOU</span>
+                    <h2 class="text-lg font-bold text-corporate">Moderasi Ulasan Klien</h2>
+                    <span class="bg-indigo-100 text-indigo-800 text-[11px] font-bold px-2 py-0.5 rounded-full">Sistem IZINYOU</span>
                 </div>
                 <p class="text-xs text-slate-500 mt-0.5">Tinjau ulasan layanan, setujui untuk tampil sebagai testimoni halaman utama, atau tolak ulasan yang tidak sesuai.</p>
             </div>
 
-            <div class="flex items-center gap-3">
-                <a href="{{ route('marketing.dashboard') }}" class="px-4 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all">
-                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
-                    <span>Ringkasan Dashboard</span>
+            <div class="flex items-center gap-2.5">
+                <a href="{{ route('marketing.dashboard') }}" class="px-3.5 py-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all">
+                    <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+                    <span>Ringkasan</span>
                 </a>
             </div>
         </header>
 
         @include('marketing.partials.alerts')
 
-        <!-- Scrollable Content -->
-        <div class="flex-1 overflow-y-auto p-8 pt-4 space-y-6" id="reviews">
+        <!-- Content Area -->
+        <div class="flex-1 p-4 sm:p-6 pt-3 space-y-4" id="reviews">
 
             <!-- Filter Bar -->
-            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex flex-wrap items-center justify-between gap-4">
-                <div class="flex flex-wrap items-center gap-2">
+            <div class="bg-white rounded-xl p-3.5 border border-slate-200/80 shadow-sm flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-1.5">
                     <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mr-1">Filter Status:</span>
                     <a href="{{ route('marketing.reviews.index') }}"
-                       class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all {{ empty($reviewStatusFilter) || $reviewStatusFilter === 'all' ? 'bg-corporate text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
+                       class="px-2.5 py-1 rounded-lg text-xs font-bold transition-all {{ empty($reviewStatusFilter) || $reviewStatusFilter === 'all' ? 'bg-corporate text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
                         Semua ({{ $stats['totalReviews'] }})
                     </a>
                     <a href="{{ route('marketing.reviews.index', ['review_status' => 'pending']) }}"
-                       class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all {{ $reviewStatusFilter === 'pending' ? 'bg-amber-600 text-white shadow-sm' : 'bg-amber-50 text-amber-800 hover:bg-amber-100' }}">
+                       class="px-2.5 py-1 rounded-lg text-xs font-bold transition-all {{ $reviewStatusFilter === 'pending' ? 'bg-amber-600 text-white shadow-sm' : 'bg-amber-50 text-amber-800 hover:bg-amber-100' }}">
                         Pending ({{ $stats['pendingReviews'] }})
                     </a>
                     <a href="{{ route('marketing.reviews.index', ['review_status' => 'published']) }}"
-                       class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all {{ in_array($reviewStatusFilter, ['published', 'approved'], true) ? 'bg-emerald-600 text-white shadow-sm' : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100' }}">
+                       class="px-2.5 py-1 rounded-lg text-xs font-bold transition-all {{ in_array($reviewStatusFilter, ['published', 'approved'], true) ? 'bg-emerald-600 text-white shadow-sm' : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100' }}">
                         Disetujui ({{ $stats['publishedReviews'] }})
                     </a>
                     <a href="{{ route('marketing.reviews.index', ['review_status' => 'rejected']) }}"
-                       class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all {{ $reviewStatusFilter === 'rejected' ? 'bg-rose-600 text-white shadow-sm' : 'bg-rose-50 text-rose-800 hover:bg-rose-100' }}">
+                       class="px-2.5 py-1 rounded-lg text-xs font-bold transition-all {{ $reviewStatusFilter === 'rejected' ? 'bg-rose-600 text-white shadow-sm' : 'bg-rose-50 text-rose-800 hover:bg-rose-100' }}">
                         Ditolak ({{ $stats['rejectedReviews'] }})
                     </a>
                 </div>
 
-                <div class="text-xs font-bold text-amber-700 bg-amber-50 px-3 py-1.5 rounded-xl border border-amber-200/80">
-                    Rata-rata Rating Publik: ★ {{ number_format((float) $stats['avgRating'], 1) }} / 5.0
+                <div class="text-xs font-bold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200/80">
+                    Rata-rata Rating: ★ {{ number_format((float) $stats['avgRating'], 1) }} / 5.0
                 </div>
             </div>
 
             <!-- Reviews Table / List -->
-            <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse">
                         <thead>
                             <tr class="bg-slate-50 border-b border-slate-200/80 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                                <th class="py-4 px-6">Pelanggan &amp; Layanan</th>
-                                <th class="py-4 px-4">Rating &amp; Tanggal</th>
-                                <th class="py-4 px-4">Isi Ulasan</th>
-                                <th class="py-4 px-4">Status</th>
-                                <th class="py-4 px-6 text-right">Aksi Moderasi</th>
+                                <th class="py-2.5 px-4">Pelanggan &amp; Layanan</th>
+                                <th class="py-2.5 px-4">Rating &amp; Tanggal</th>
+                                <th class="py-2.5 px-4">Isi Ulasan</th>
+                                <th class="py-2.5 px-4">Status</th>
+                                <th class="py-2.5 px-4 text-right">Aksi Moderasi</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100 text-sm">
@@ -100,55 +100,55 @@
                                         ?? 'Layanan Perizinan';
                                 @endphp
                                 <tr class="hover:bg-slate-50/70 transition-colors align-top">
-                                    <td class="py-4 px-6 min-w-[210px]">
-                                        <p class="font-bold text-corporate">{{ $rev->user->name ?? 'Pelanggan' }}</p>
+                                    <td class="py-2.5 px-4 min-w-[200px]">
+                                        <p class="font-bold text-corporate text-xs">{{ $rev->user->name ?? 'Pelanggan' }}</p>
                                         @if(!empty($rev->user->company_name))
-                                            <p class="text-xs text-slate-500">{{ $rev->user->company_name }}</p>
+                                            <p class="text-[11px] text-slate-500">{{ $rev->user->company_name }}</p>
                                         @endif
-                                        <p class="text-xs font-semibold text-indigo-700 mt-1">{{ $serviceName }}</p>
+                                        <p class="text-[11px] font-semibold text-indigo-700 mt-0.5">{{ $serviceName }}</p>
                                         @if(!empty($rev->order?->order_number))
-                                            <p class="text-[11px] font-mono text-slate-400 mt-0.5">{{ $rev->order->order_number }}</p>
+                                            <p class="text-[10px] font-mono text-slate-400 mt-0.5">{{ $rev->order->order_number }}</p>
                                         @endif
                                     </td>
 
-                                    <td class="py-4 px-4 whitespace-nowrap">
-                                        <div class="flex items-center gap-0.5 text-amber-500 font-bold text-sm">
+                                    <td class="py-2.5 px-4 whitespace-nowrap">
+                                        <div class="flex items-center gap-0.5 text-amber-500 font-bold text-xs">
                                             @for($i = 1; $i <= 5; $i++)
                                                 <span class="{{ $i <= (int) $rev->rating ? 'text-amber-500' : 'text-slate-200' }}">★</span>
                                             @endfor
-                                            <span class="text-xs text-slate-600 ml-1">({{ $rev->rating }}/5)</span>
+                                            <span class="text-[11px] text-slate-600 ml-1">({{ $rev->rating }}/5)</span>
                                         </div>
-                                        <p class="text-xs text-slate-400 mt-1">
+                                        <p class="text-[11px] text-slate-400 mt-0.5">
                                             {{ $rev->created_at ? $rev->created_at->translatedFormat('d M Y') : '-' }}
                                         </p>
                                     </td>
 
-                                    <td class="py-4 px-4 max-w-md">
+                                    <td class="py-2.5 px-4 max-w-md">
                                         <p class="text-slate-700 text-xs leading-relaxed">{{ $rev->comment }}</p>
                                     </td>
 
-                                    <td class="py-4 px-4 whitespace-nowrap">
+                                    <td class="py-2.5 px-4 whitespace-nowrap">
                                         @if($rev->status === 'published')
-                                            <span class="inline-block px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">
-                                                Disetujui (Publik)
+                                            <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
+                                                Disetujui
                                             </span>
                                             @if($rev->is_featured)
-                                                <span class="block w-fit mt-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-800">
-                                                    Testimoni Unggulan
+                                                <span class="block w-fit mt-1 px-2 py-0.5 rounded-full text-[9px] font-bold bg-indigo-100 text-indigo-800">
+                                                    Unggulan
                                                 </span>
                                             @endif
                                         @elseif($rev->status === 'rejected')
-                                            <span class="inline-block px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800">
+                                            <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800">
                                                 Ditolak
                                             </span>
                                         @else
-                                            <span class="inline-block px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">
-                                                Pending (Menunggu Review)
+                                            <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">
+                                                Pending
                                             </span>
                                         @endif
                                     </td>
 
-                                    <td class="py-4 px-6 text-right whitespace-nowrap">
+                                    <td class="py-2.5 px-4 text-right whitespace-nowrap">
                                         <div class="inline-flex flex-wrap justify-end gap-1.5">
                                             @if($rev->status !== 'published')
                                                 <form action="{{ route('marketing.reviews.moderate', $rev->id) }}" method="POST" class="inline">

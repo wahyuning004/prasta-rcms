@@ -103,9 +103,9 @@
                         <i data-lucide="message-circle" class="w-4 h-4 text-sky-600 shrink-0"></i>
                         <span>WhatsApp: +62 821-2876-5874</span>
                     </a>
-                    <a href="mailto:prastasolusi.indonesia@gmail.com?subject=Bantuan%20Pelanggan%20Portal%20Klien%20IzinYou" class="px-3 py-2 bg-white hover:bg-sky-50 border border-slate-200 rounded-xl flex items-center gap-2 text-[11px] font-bold text-corporate transition">
-                        <i data-lucide="mail" class="w-4 h-4 text-sky-600 shrink-0"></i>
-                        <span class="truncate">prastasolusi.indonesia@gmail.com</span>
+                    <a href="{{ route('klien.consultations.index') }}" class="px-3 py-2 bg-sky-600 hover:bg-sky-500 border border-sky-600 rounded-xl flex items-center gap-2 text-[11px] font-bold text-white transition shadow-xs">
+                        <i data-lucide="messages-square" class="w-4 h-4 text-white shrink-0"></i>
+                        <span>Chat / Tanya di Web</span>
                     </a>
                 </div>
             </div>

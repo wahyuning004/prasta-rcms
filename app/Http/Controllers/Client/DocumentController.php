@@ -28,6 +28,11 @@ class DocumentController extends Controller
     ): RedirectResponse {
         abort_if($order->user_id !== Auth::id(), 403, 'Anda tidak berhak mengunggah dokumen untuk pesanan lain.');
         abort_if($order->isCancelled(), 403, 'Pesanan yang telah dibatalkan tidak dapat menerima unggahan dokumen.');
+        abort_if($order->status === 'completed', 403, 'Proyek yang telah selesai tidak dapat menerima unggahan dokumen baru.');
+
+        if (! $order->isPaymentVerified()) {
+            return back()->with('error', 'Dokumen belum dapat diunggah karena pembayaran Anda belum divalidasi oleh petugas. Silakan selesaikan pembayaran dan tunggu konfirmasi verifikasi terlebih dahulu.');
+        }
 
         $validated = $request->validate([
             'service_requirement_id' => ['required', 'integer', 'exists:service_requirements,id'],
@@ -51,6 +56,10 @@ class DocumentController extends Controller
         $existing = ClientDocument::where('order_id', $order->id)
             ->where('service_requirement_id', $requirement->id)
             ->first();
+
+        if ($existing && ! in_array($existing->status, [ClientDocument::STATUS_REJECTED, ClientDocument::STATUS_PERLU_REVISI, ClientDocument::STATUS_TIDAK_VALID], true)) {
+            return back()->with('error', 'Dokumen ini sudah diunggah dan sedang dalam proses pemeriksaan/persetujuan. Upload ulang hanya dibuka jika petugas meminta revisi.');
+        }
 
         $revisionNote = trim((string) ($validated['revision_note'] ?? ''));
         if ($existing && $existing->status === 'rejected' && $revisionNote === '') {
@@ -185,6 +194,16 @@ class DocumentController extends Controller
             }
         });
 
+        if ($request->filled('redirect_to')) {
+            return redirect($request->input('redirect_to'))
+                ->with('success', 'Dokumen "'.$requirement->document_name.'" (versi v'.$newVersionNumber.') berhasil diunggah.');
+        }
+
+        if ($request->routeIs('klien.projects.documents.upload') || str_contains((string) $request->headers->get('referer'), '/proyek')) {
+            return redirect()->route('klien.projects.show', $order->id)
+                ->with('success', 'Dokumen "'.$requirement->document_name.'" (versi v'.$newVersionNumber.') berhasil diunggah.');
+        }
+
         return redirect()->route('klien.orders.show', $order->id)
             ->with('success', 'Dokumen "'.$requirement->document_name.'" (versi v'.$newVersionNumber.') berhasil diunggah.');
     }
@@ -192,16 +211,20 @@ class DocumentController extends Controller
     /**
      * Unduh / lihat versi spesifik dokumen secara aman (pemilik pesanan & petugas berwenang saja).
      */
-    public function downloadVersion(ClientDocumentVersion $version, SecureDocumentStorageService $storageService): BinaryFileResponse
+    public function downloadVersion(Request $request, ClientDocumentVersion $version, SecureDocumentStorageService $storageService): BinaryFileResponse
     {
-        return $storageService->serveVersionDownload($version, Auth::user());
+        $asAttachment = $request->query('mode') !== 'inline';
+
+        return $storageService->serveVersionDownload($version, Auth::user(), $asAttachment);
     }
 
     /**
-     * Unduh versi terbaru dokumen secara aman (pemilik pesanan & petugas berwenang saja).
+     * Unduh / lihat versi terbaru dokumen secara aman (pemilik pesanan & petugas berwenang saja).
      */
-    public function downloadCurrent(ClientDocument $document, SecureDocumentStorageService $storageService): BinaryFileResponse
+    public function downloadCurrent(Request $request, ClientDocument $document, SecureDocumentStorageService $storageService): BinaryFileResponse
     {
-        return $storageService->serveDocumentDownload($document, Auth::user());
+        $asAttachment = $request->query('mode') !== 'inline';
+
+        return $storageService->serveDocumentDownload($document, Auth::user(), $asAttachment);
     }
 }

@@ -22,30 +22,30 @@
         .sidebar-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased selection:bg-sky-500 selection:text-white flex h-screen overflow-hidden">
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-sky-500 selection:text-white min-h-screen flex flex-col lg:flex-row overflow-x-hidden">
 
     @include('klien.partials.sidebar')
 
-    <main class="flex-1 flex flex-col h-screen overflow-hidden bg-slate-50/60">
+    <main class="flex-1 min-w-0 min-h-screen flex flex-col bg-slate-50/60">
         <!-- Top Header Portal Klien -->
-        <header class="h-20 bg-white border-b border-slate-200 flex items-center justify-between px-4 sm:px-8 shrink-0 relative z-10">
+        <header class="h-16 lg:h-18 bg-white border-b border-slate-200 flex items-center justify-between px-4 sm:px-6 shrink-0 sticky top-0 z-20">
             <div class="flex items-center gap-3 min-w-0">
                 <button type="button" onclick="toggleKlienSidebar()" class="lg:hidden p-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 shrink-0">
                     <i data-lucide="menu" class="w-5 h-5"></i>
                 </button>
                 <div class="min-w-0">
                     <div class="flex items-center gap-2">
-                        <h2 class="text-base sm:text-xl font-bold text-corporate truncate">Katalog Layanan &amp; Pemesanan Perizinan</h2>
-                        <span class="hidden sm:inline-block bg-sky-100 text-sky-800 text-[11px] font-bold px-2.5 py-0.5 rounded-full shrink-0">{{ $services->count() }} Layanan</span>
+                        <h2 class="text-base sm:text-lg font-bold text-corporate truncate">Katalog Layanan &amp; Pemesanan Perizinan</h2>
+                        <span class="hidden sm:inline-block bg-sky-100 text-sky-800 text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0">{{ $services->count() }} Layanan</span>
                     </div>
                     <p class="text-xs text-slate-500 mt-0.5 hidden sm:block">Cari layanan perizinan &amp; sertifikasi resmi, lihat persyaratan, lalu lanjutkan ke checkout.</p>
                 </div>
             </div>
 
             <div class="flex items-center gap-2 shrink-0">
-                <a href="{{ route('klien.dashboard') }}" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all">
-                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
-                    <span class="hidden sm:inline">Kembali ke Dashboard</span>
+                <a href="{{ route('klien.dashboard') }}" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all">
+                    <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+                    <span class="hidden sm:inline">Dasbor</span>
                 </a>
             </div>
         </header>
@@ -53,8 +53,8 @@
         @include('klien.partials.alerts')
 
         <!-- Scrollable Content -->
-        <div class="flex-1 overflow-y-auto scroll-smooth p-4 sm:p-8 pt-5">
-            <div class="max-w-7xl mx-auto space-y-6">
+        <div class="flex-1 p-4 sm:p-6 pt-3">
+            <div class="max-w-7xl mx-auto space-y-4">
 
                 <!-- Promo / Voucher Aktif untuk Checkout -->
                 @if($promos->isNotEmpty())

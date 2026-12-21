@@ -22,15 +22,15 @@
         .sidebar-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased selection:bg-indigo-600 selection:text-white flex h-screen overflow-hidden">
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-indigo-600 selection:text-white min-h-screen flex flex-col lg:flex-row overflow-x-hidden">
 
     @include('marketing.partials.sidebar')
 
     <!-- Main Content Area -->
-    <main class="flex-1 flex flex-col h-screen overflow-hidden bg-slate-50/60">
+    <main class="flex-1 min-w-0 min-h-screen flex flex-col bg-slate-50/60">
 
         <!-- Header -->
-        <header class="min-h-16 lg:h-20 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between px-4 sm:px-8 py-3 lg:py-0 shrink-0 relative z-10 gap-3">
+        <header class="min-h-16 lg:h-20 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between px-4 sm:px-8 py-3 lg:py-0 shrink-0 sticky top-0 z-20 gap-3">
             <div class="flex items-center gap-3">
                 <button type="button" onclick="toggleMarketingSidebar()" class="lg:hidden p-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 shrink-0">
                     <i data-lucide="menu" class="w-5 h-5"></i>
@@ -55,63 +55,63 @@
 
         @include('marketing.partials.alerts')
 
-        <!-- Scrollable Content: Overview / Monitoring Only -->
-        <div class="flex-1 overflow-y-auto p-4 sm:p-8 pt-4 space-y-6 sm:space-y-8" id="overview">
+        <!-- Content Area: Overview / Monitoring Only -->
+        <div class="flex-1 p-4 sm:p-6 lg:p-8 pt-4 space-y-6 sm:space-y-8" id="overview">
 
             <!-- 1. Statistics Cards -->
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                <div class="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm">
-                    <div class="flex justify-between items-start mb-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+                <div class="bg-white rounded-2xl p-4 sm:p-4.5 border border-slate-100 shadow-sm">
+                    <div class="flex justify-between items-start mb-2">
                         <div>
-                            <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Pertanyaan Masuk</p>
-                            <h3 class="text-3xl font-extrabold text-corporate">{{ $stats['totalConsultations'] }}</h3>
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">Pertanyaan Masuk</p>
+                            <h3 class="text-2xl sm:text-3xl font-extrabold text-corporate">{{ $stats['totalConsultations'] }}</h3>
                         </div>
-                        <div class="w-12 h-12 bg-indigo-50 text-indigo-600 rounded-xl flex items-center justify-center">
-                            <i data-lucide="message-square-text" class="w-6 h-6"></i>
+                        <div class="w-9 h-9 sm:w-10 sm:h-10 bg-indigo-50 text-indigo-600 rounded-xl flex items-center justify-center shrink-0">
+                            <i data-lucide="message-square-text" class="w-5 h-5"></i>
                         </div>
                     </div>
-                    <p class="text-xs text-indigo-600 font-medium">{{ $stats['pendingConsultations'] }} belum ditangani &bull; {{ $stats['respondedConsultations'] }} selesai</p>
+                    <p class="text-xs text-indigo-600 font-medium pt-1 border-t border-slate-50">{{ $stats['pendingConsultations'] }} belum ditangani &bull; {{ $stats['respondedConsultations'] }} selesai</p>
                 </div>
 
-                <div class="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm">
-                    <div class="flex justify-between items-start mb-4">
+                <div class="bg-white rounded-2xl p-4 sm:p-4.5 border border-slate-100 shadow-sm">
+                    <div class="flex justify-between items-start mb-2">
                         <div>
-                            <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Konversi Pelanggan</p>
-                            <h3 class="text-3xl font-extrabold text-corporate">{{ $stats['convertedCustomersCount'] }}</h3>
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">Konversi Pelanggan</p>
+                            <h3 class="text-2xl sm:text-3xl font-extrabold text-corporate">{{ $stats['convertedCustomersCount'] }}</h3>
                         </div>
-                        <div class="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center">
-                            <i data-lucide="users" class="w-6 h-6"></i>
+                        <div class="w-9 h-9 sm:w-10 sm:h-10 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center shrink-0">
+                            <i data-lucide="users" class="w-5 h-5"></i>
                         </div>
                     </div>
-                    <p class="text-xs text-emerald-700 font-medium">Dari {{ $stats['registeredClientsCount'] }} akun terdaftar &bull; {{ $stats['totalProspects'] }} prospek</p>
+                    <p class="text-xs text-emerald-700 font-medium pt-1 border-t border-slate-50">Dari {{ $stats['registeredClientsCount'] }} akun &bull; {{ $stats['totalProspects'] }} prospek</p>
                 </div>
 
-                <div class="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm">
-                    <div class="flex justify-between items-start mb-4">
+                <div class="bg-white rounded-2xl p-4 sm:p-4.5 border border-slate-100 shadow-sm">
+                    <div class="flex justify-between items-start mb-2">
                         <div>
-                            <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Penggunaan Promosi</p>
-                            <h3 class="text-3xl font-extrabold text-corporate">{{ $stats['totalPromosUsed'] }}</h3>
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">Penggunaan Promosi</p>
+                            <h3 class="text-2xl sm:text-3xl font-extrabold text-corporate">{{ $stats['totalPromosUsed'] }}</h3>
                         </div>
-                        <div class="w-12 h-12 bg-sky-50 text-sky-600 rounded-xl flex items-center justify-center">
-                            <i data-lucide="tag" class="w-6 h-6"></i>
+                        <div class="w-9 h-9 sm:w-10 sm:h-10 bg-sky-50 text-sky-600 rounded-xl flex items-center justify-center shrink-0">
+                            <i data-lucide="tag" class="w-5 h-5"></i>
                         </div>
                     </div>
-                    <p class="text-xs text-sky-600 font-medium">{{ $stats['activePromos'] }} aktif &bull; {{ $stats['expiredPromos'] }} kedaluwarsa</p>
+                    <p class="text-xs text-sky-600 font-medium pt-1 border-t border-slate-50">{{ $stats['activePromos'] }} aktif &bull; {{ $stats['expiredPromos'] }} kedaluwarsa</p>
                 </div>
 
-                <div class="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm">
-                    <div class="flex justify-between items-start mb-4">
+                <div class="bg-white rounded-2xl p-4 sm:p-4.5 border border-slate-100 shadow-sm">
+                    <div class="flex justify-between items-start mb-2">
                         <div>
-                            <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Ulasan &amp; Rating</p>
-                            <h3 class="text-3xl font-extrabold text-corporate flex items-center gap-1.5">
-                                {{ number_format((float) $stats['avgRating'], 1) }} <span class="text-amber-400 text-2xl">★</span>
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">Ulasan &amp; Rating</p>
+                            <h3 class="text-2xl sm:text-3xl font-extrabold text-corporate flex items-center gap-1.5">
+                                {{ number_format((float) $stats['avgRating'], 1) }} <span class="text-amber-400 text-xl">★</span>
                             </h3>
                         </div>
-                        <div class="w-12 h-12 bg-amber-50 text-amber-600 rounded-xl flex items-center justify-center">
-                            <i data-lucide="star" class="w-6 h-6"></i>
+                        <div class="w-9 h-9 sm:w-10 sm:h-10 bg-amber-50 text-amber-600 rounded-xl flex items-center justify-center shrink-0">
+                            <i data-lucide="star" class="w-5 h-5"></i>
                         </div>
                     </div>
-                    <p class="text-xs text-slate-500 font-medium">{{ $stats['pendingReviews'] }} pending &bull; {{ $stats['publishedReviews'] }} dari {{ $stats['totalReviews'] }} publik</p>
+                    <p class="text-xs text-slate-500 font-medium pt-1 border-t border-slate-50">{{ $stats['pendingReviews'] }} pending &bull; {{ $stats['publishedReviews'] }} publik</p>
                 </div>
             </div>
 

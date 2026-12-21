@@ -72,11 +72,17 @@ class ProfileController extends Controller
             'phone' => $this->normalizePhoneToLocal($validated['phone']),
             'company_name' => $validated['company_name'],
             'address' => trim($validated['address']),
-            'pic_position' => $validated['pic_position'] ? trim($validated['pic_position']) : null,
+            'pic_position' => ! empty($validated['pic_position']) ? trim($validated['pic_position']) : null,
             'nib' => $validated['nib'] ?? null,
             'npwp' => $validated['npwp'] ?? null,
-            'business_field' => $validated['business_field'] ? trim($validated['business_field']) : null,
+            'business_field' => ! empty($validated['business_field']) ? trim($validated['business_field']) : null,
         ])->save();
+
+        $redirectAfterProfile = session()->pull('redirect_after_profile');
+        if ($redirectAfterProfile && $user->isProfileComplete()) {
+            return redirect()->to($redirectAfterProfile)
+                ->with('success', 'Data profil pelanggan dan perusahaan berhasil diperbarui. Sekarang Anda dapat melanjutkan pemesanan layanan.');
+        }
 
         return redirect()->route('klien.profile.edit')
             ->with('success', 'Data profil pelanggan dan perusahaan berhasil diperbarui.');

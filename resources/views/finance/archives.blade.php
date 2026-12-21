@@ -22,16 +22,16 @@
         .sidebar-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased selection:bg-amber-600 selection:text-white flex h-screen overflow-hidden">
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-amber-600 selection:text-white min-h-screen flex flex-col lg:flex-row overflow-x-hidden">
 
     <!-- Dark Sidebar -->
     @include('finance.partials.sidebar')
 
     <!-- Main Content Area -->
-    <main class="flex-1 flex flex-col h-screen overflow-hidden bg-slate-50/60">
+    <main class="flex-1 min-w-0 min-h-screen flex flex-col bg-slate-50/60">
         
         <!-- Header -->
-        <header class="h-20 bg-white border-b border-slate-200 flex items-center justify-between px-8 shrink-0 relative z-10">
+        <header class="h-20 bg-white border-b border-slate-200 flex items-center justify-between px-8 shrink-0 sticky top-0 z-20">
             <div>
                 <div class="flex items-center gap-2">
                     <h2 class="text-xl font-bold text-corporate">Manajemen Direktori Privat Server</h2>
@@ -52,7 +52,7 @@
         @include('finance.partials.alerts')
 
         <!-- Scrollable Content -->
-        <div class="flex-1 overflow-y-auto p-8 pt-4 space-y-6">
+        <div class="flex-1 p-8 pt-4 space-y-6">
 
             <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm">
                 <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-6">

@@ -20,24 +20,24 @@
         .sidebar-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased selection:bg-blue-600 selection:text-white flex h-screen overflow-hidden">
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-blue-600 selection:text-white min-h-screen flex flex-col lg:flex-row overflow-x-hidden">
 
     <!-- Dark Sidebar Officer -->
     @include('officer.partials.sidebar')
 
     <!-- Main Content Area -->
-    <main class="flex-1 flex flex-col h-screen overflow-hidden bg-slate-50/60">
+    <main class="flex-1 min-w-0 min-h-screen flex flex-col bg-slate-50/60">
         
         <!-- Header -->
-        <header class="min-h-16 lg:h-20 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between px-4 sm:px-8 py-3 lg:py-0 shrink-0 relative z-10 gap-3">
+        <header class="min-h-16 lg:h-18 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between px-4 sm:px-6 py-2.5 lg:py-0 shrink-0 sticky top-0 z-20 gap-3">
             <div class="flex items-center gap-3">
                 <button type="button" onclick="toggleOfficerSidebar()" class="lg:hidden p-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 shrink-0">
                     <i data-lucide="menu" class="w-5 h-5"></i>
                 </button>
                 <div>
                     <div class="flex items-center gap-2">
-                        <h2 class="text-base sm:text-xl font-bold text-corporate truncate">Pemeriksaan Kelengkapan Dokumen</h2>
-                        <span class="hidden sm:inline-flex bg-blue-100 text-blue-800 text-[11px] font-bold px-2.5 py-0.5 rounded-full items-center gap-1">
+                        <h2 class="text-base sm:text-lg font-bold text-corporate truncate">Pemeriksaan Kelengkapan Dokumen</h2>
+                        <span class="hidden sm:inline-flex bg-blue-100 text-blue-800 text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full items-center gap-1">
                             <i data-lucide="layers" class="w-3 h-3"></i>
                             <span>Pengelompokan Klien</span>
                         </span>
@@ -58,87 +58,87 @@
         <!-- Flash Messages -->
         @include('officer.partials.alerts')
 
-        <!-- Scrollable Content -->
-        <div class="flex-1 overflow-y-auto p-8 space-y-6 sidebar-scroll">
+        <!-- Content -->
+        <div class="flex-1 p-4 sm:p-6 space-y-4">
             
             <!-- Quick Summary Metrics Bar -->
-            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
-                <a href="{{ route('officer.documents', ['status' => 'all']) }}" class="p-4 bg-white rounded-2xl border border-slate-200/80 shadow-sm hover:border-slate-300 transition flex items-center justify-between">
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+                <a href="{{ route('officer.documents', ['status' => 'all']) }}" class="p-3.5 bg-white rounded-xl border border-slate-200/80 shadow-sm hover:border-slate-300 transition flex items-center justify-between">
                     <div>
-                        <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Klien</p>
-                        <h4 class="text-xl font-extrabold text-corporate mt-0.5">{{ $clientMetricStats['totalClients'] }}</h4>
+                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total Klien</p>
+                        <h4 class="text-lg sm:text-xl font-extrabold text-corporate mt-0.5">{{ $clientMetricStats['totalClients'] }}</h4>
                     </div>
-                    <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center font-bold">
-                        <i data-lucide="users" class="w-5 h-5"></i>
+                    <div class="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center font-bold">
+                        <i data-lucide="users" class="w-4 h-4"></i>
                     </div>
                 </a>
 
-                <a href="{{ route('officer.documents', ['status' => 'pending']) }}" class="p-4 bg-white rounded-2xl border border-amber-200/80 shadow-sm hover:border-amber-300 transition flex items-center justify-between">
+                <a href="{{ route('officer.documents', ['status' => 'pending']) }}" class="p-3.5 bg-white rounded-xl border border-amber-200/80 shadow-sm hover:border-amber-300 transition flex items-center justify-between">
                     <div>
-                        <p class="text-[11px] font-bold text-amber-700 uppercase tracking-wider">Menunggu Pemeriksaan</p>
-                        <h4 class="text-xl font-extrabold text-amber-900 mt-0.5">{{ $clientMetricStats['pendingClients'] }}</h4>
+                        <p class="text-[10px] font-bold text-amber-700 uppercase tracking-wider">Menunggu</p>
+                        <h4 class="text-lg sm:text-xl font-extrabold text-amber-900 mt-0.5">{{ $clientMetricStats['pendingClients'] }}</h4>
                     </div>
-                    <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center font-bold">
-                        <i data-lucide="clock" class="w-5 h-5"></i>
+                    <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center font-bold">
+                        <i data-lucide="clock" class="w-4 h-4"></i>
                     </div>
                 </a>
 
-                <a href="{{ route('officer.documents', ['status' => 'in_progress']) }}" class="p-4 bg-white rounded-2xl border border-sky-200/80 shadow-sm hover:border-sky-300 transition flex items-center justify-between">
+                <a href="{{ route('officer.documents', ['status' => 'in_progress']) }}" class="p-3.5 bg-white rounded-xl border border-sky-200/80 shadow-sm hover:border-sky-300 transition flex items-center justify-between">
                     <div>
-                        <p class="text-[11px] font-bold text-sky-700 uppercase tracking-wider">Sedang Diperiksa</p>
-                        <h4 class="text-xl font-extrabold text-sky-900 mt-0.5">{{ $clientMetricStats['inProgressClients'] }}</h4>
+                        <p class="text-[10px] font-bold text-sky-700 uppercase tracking-wider">Diperiksa</p>
+                        <h4 class="text-lg sm:text-xl font-extrabold text-sky-900 mt-0.5">{{ $clientMetricStats['inProgressClients'] }}</h4>
                     </div>
-                    <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center font-bold">
-                        <i data-lucide="file-search" class="w-5 h-5"></i>
+                    <div class="w-8 h-8 rounded-lg bg-sky-50 text-sky-700 flex items-center justify-center font-bold">
+                        <i data-lucide="file-search" class="w-4 h-4"></i>
                     </div>
                 </a>
 
-                <a href="{{ route('officer.documents', ['status' => 'rejected']) }}" class="p-4 bg-white rounded-2xl border border-rose-200/80 shadow-sm hover:border-rose-300 transition flex items-center justify-between">
+                <a href="{{ route('officer.documents', ['status' => 'rejected']) }}" class="p-3.5 bg-white rounded-xl border border-rose-200/80 shadow-sm hover:border-rose-300 transition flex items-center justify-between">
                     <div>
-                        <p class="text-[11px] font-bold text-rose-700 uppercase tracking-wider">Perlu Revisi</p>
-                        <h4 class="text-xl font-extrabold text-rose-900 mt-0.5">{{ $clientMetricStats['rejectedClients'] }}</h4>
+                        <p class="text-[10px] font-bold text-rose-700 uppercase tracking-wider">Revisi</p>
+                        <h4 class="text-lg sm:text-xl font-extrabold text-rose-900 mt-0.5">{{ $clientMetricStats['rejectedClients'] }}</h4>
                     </div>
-                    <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-700 flex items-center justify-center font-bold">
-                        <i data-lucide="alert-circle" class="w-5 h-5"></i>
+                    <div class="w-8 h-8 rounded-lg bg-rose-50 text-rose-700 flex items-center justify-center font-bold">
+                        <i data-lucide="alert-circle" class="w-4 h-4"></i>
                     </div>
                 </a>
 
-                <a href="{{ route('officer.documents', ['status' => 'completed']) }}" class="p-4 bg-white rounded-2xl border border-emerald-200/80 shadow-sm hover:border-emerald-300 transition flex items-center justify-between col-span-2 sm:col-span-1">
+                <a href="{{ route('officer.documents', ['status' => 'completed']) }}" class="p-3.5 bg-white rounded-xl border border-emerald-200/80 shadow-sm hover:border-emerald-300 transition flex items-center justify-between col-span-2 sm:col-span-1">
                     <div>
-                        <p class="text-[11px] font-bold text-emerald-700 uppercase tracking-wider">Pemeriksaan Selesai</p>
-                        <h4 class="text-xl font-extrabold text-emerald-900 mt-0.5">{{ $clientMetricStats['completedClients'] }}</h4>
+                        <p class="text-[10px] font-bold text-emerald-700 uppercase tracking-wider">Selesai</p>
+                        <h4 class="text-lg sm:text-xl font-extrabold text-emerald-900 mt-0.5">{{ $clientMetricStats['completedClients'] }}</h4>
                     </div>
-                    <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold">
-                        <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                    <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold">
+                        <i data-lucide="check-circle-2" class="w-4 h-4"></i>
                     </div>
                 </a>
             </div>
 
             <!-- Filter & Tabs Control Bar -->
-            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="bg-white p-3.5 rounded-xl border border-slate-200/80 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
                 
                 <!-- View Mode Switcher -->
-                <div class="flex items-center gap-1.5 p-1 bg-slate-100 rounded-xl w-fit">
-                    <a href="{{ route('officer.documents', array_merge(request()->query(), ['view' => 'clients'])) }}" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 {{ $viewMode !== 'all_documents' ? 'bg-white text-corporate shadow-sm' : 'text-slate-600 hover:text-slate-900' }}">
+                <div class="flex items-center gap-1 p-1 bg-slate-100 rounded-lg w-fit">
+                    <a href="{{ route('officer.documents', array_merge(request()->query(), ['view' => 'clients'])) }}" class="px-3 py-1.5 rounded-md text-xs font-bold transition flex items-center gap-1.5 {{ $viewMode !== 'all_documents' ? 'bg-white text-corporate shadow-sm' : 'text-slate-600 hover:text-slate-900' }}">
                         <i data-lucide="users" class="w-3.5 h-3.5"></i>
                         <span>Daftar Klien (Pengelompokan)</span>
                     </a>
-                    <a href="{{ route('officer.documents', array_merge(request()->query(), ['view' => 'all_documents'])) }}" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 {{ $viewMode === 'all_documents' ? 'bg-white text-corporate shadow-sm' : 'text-slate-600 hover:text-slate-900' }}">
+                    <a href="{{ route('officer.documents', array_merge(request()->query(), ['view' => 'all_documents'])) }}" class="px-3 py-1.5 rounded-md text-xs font-bold transition flex items-center gap-1.5 {{ $viewMode === 'all_documents' ? 'bg-white text-corporate shadow-sm' : 'text-slate-600 hover:text-slate-900' }}">
                         <i data-lucide="files" class="w-3.5 h-3.5"></i>
                         <span>Semua Berkas (Tampilan Arsip)</span>
                     </a>
                 </div>
 
                 <!-- Search & Status Filter Form -->
-                <form method="GET" action="{{ route('officer.documents') }}" class="flex flex-wrap items-center gap-3">
+                <form method="GET" action="{{ route('officer.documents') }}" class="flex flex-wrap items-center gap-2.5">
                     <input type="hidden" name="view" value="{{ $viewMode }}">
 
-                    <div class="relative flex-1 sm:w-72">
-                        <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                        <input type="text" name="q" value="{{ $docSearch }}" placeholder="Cari nama klien, perusahaan, pesanan..." class="w-full pl-8 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:border-blue-500">
+                    <div class="relative flex-1 sm:w-64">
+                        <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" name="q" value="{{ $docSearch }}" placeholder="Cari nama klien, perusahaan..." class="w-full pl-7 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none focus:border-blue-500">
                     </div>
 
-                    <select name="status" onchange="this.form.submit()" class="text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:bg-white focus:outline-none focus:border-blue-500 font-medium">
+                    <select name="status" onchange="this.form.submit()" class="text-xs bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 focus:bg-white focus:outline-none focus:border-blue-500 font-medium">
                         <option value="all" {{ $docFilterStatus === 'all' ? 'selected' : '' }}>Semua Status</option>
                         <option value="pending" {{ in_array($docFilterStatus, ['pending', 'uploaded']) ? 'selected' : '' }}>Menunggu Pemeriksaan</option>
                         <option value="in_progress" {{ $docFilterStatus === 'in_progress' ? 'selected' : '' }}>Sedang Diperiksa</option>
@@ -146,7 +146,7 @@
                         <option value="completed" {{ in_array($docFilterStatus, ['completed', 'approved']) ? 'selected' : '' }}>Pemeriksaan Selesai</option>
                     </select>
 
-                    <button type="submit" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition">
+                    <button type="submit" class="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-xs font-bold transition">
                         Filter
                     </button>
 
@@ -178,31 +178,31 @@
                         <table class="w-full text-left border-collapse">
                             <thead>
                                 <tr class="border-b border-slate-100 bg-slate-50/75 text-slate-400 text-xs font-semibold uppercase tracking-wider">
-                                    <th class="py-4 px-6">Klien</th>
-                                    <th class="py-4 px-6">Berkas</th>
-                                    <th class="py-4 px-6">Pembaruan</th>
-                                    <th class="py-4 px-6">Status</th>
-                                    <th class="py-4 px-6 text-center">Aksi</th>
+                                    <th class="py-2.5 px-4">Klien</th>
+                                    <th class="py-2.5 px-4">Berkas</th>
+                                    <th class="py-2.5 px-4">Pembaruan</th>
+                                    <th class="py-2.5 px-4">Status</th>
+                                    <th class="py-2.5 px-4 text-center">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-slate-100 text-sm">
                                 @forelse($clients as $c)
                                     <tr class="hover:bg-slate-50/60 transition-colors">
                                         <!-- Identitas Klien & Perusahaan -->
-                                        <td class="py-4 px-6">
+                                        <td class="py-2.5 px-4">
                                             <div class="flex items-center gap-3">
-                                                <div class="w-9 h-9 rounded-xl bg-slate-900 text-blue-400 flex items-center justify-center font-bold text-xs shrink-0">
+                                                <div class="w-8 h-8 rounded-lg bg-slate-900 text-blue-400 flex items-center justify-center font-bold text-xs shrink-0">
                                                     {{ strtoupper(substr($c['name'], 0, 1)) }}{{ strtoupper(substr($c['company_name'], 0, 1)) }}
                                                 </div>
-                                                <a href="{{ $c['review_url'] }}" class="font-bold text-corporate hover:text-blue-600 transition text-sm">
+                                                <a href="{{ $c['review_url'] }}" class="font-bold text-corporate hover:text-blue-600 transition text-xs sm:text-sm">
                                                     {{ $c['display_name'] }}
                                                 </a>
                                             </div>
                                         </td>
 
                                         <!-- Progres Berkas -->
-                                        <td class="py-4 px-6">
-                                            <div class="space-y-1.5">
+                                        <td class="py-2.5 px-4">
+                                            <div class="space-y-1">
                                                 <div class="flex items-center gap-2">
                                                     <span class="text-xs font-extrabold text-corporate">
                                                         {{ $c['total_docs'] }} Dokumen
@@ -212,17 +212,17 @@
                                                 <!-- Breakdown Status Berkas -->
                                                 <div class="flex flex-wrap gap-1 text-[10px]">
                                                     @if($c['pending_docs'] > 0)
-                                                        <span class="px-2 py-0.5 bg-amber-50 text-amber-700 border border-amber-200 font-bold rounded-md">
+                                                        <span class="px-1.5 py-0.5 bg-amber-50 text-amber-700 border border-amber-200 font-bold rounded">
                                                             {{ $c['pending_docs'] }} Menunggu
                                                         </span>
                                                     @endif
                                                     @if($c['approved_docs'] > 0)
-                                                        <span class="px-2 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold rounded-md">
+                                                        <span class="px-1.5 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold rounded">
                                                             {{ $c['approved_docs'] }} Disetujui
                                                         </span>
                                                     @endif
                                                     @if($c['rejected_docs'] > 0)
-                                                        <span class="px-2 py-0.5 bg-rose-50 text-rose-700 border border-rose-200 font-bold rounded-md">
+                                                        <span class="px-1.5 py-0.5 bg-rose-50 text-rose-700 border border-rose-200 font-bold rounded">
                                                             {{ $c['rejected_docs'] }} Revisi
                                                         </span>
                                                     @endif
@@ -232,19 +232,19 @@
                                                 @php
                                                     $progressPercent = $c['total_docs'] > 0 ? round(($c['approved_docs'] / $c['total_docs']) * 100) : 0;
                                                 @endphp
-                                                <div class="w-36 bg-slate-100 rounded-full h-1.5 overflow-hidden">
+                                                <div class="w-32 bg-slate-100 rounded-full h-1.5 overflow-hidden">
                                                     <div class="bg-blue-600 h-1.5 rounded-full transition-all duration-300" style="width: {{ $progressPercent }}%"></div>
                                                 </div>
                                             </div>
                                         </td>
 
                                         <!-- Waktu Pembaruan -->
-                                        <td class="py-4 px-6 text-xs text-slate-600">
+                                        <td class="py-2.5 px-4 text-xs text-slate-600">
                                             @if($c['latest_activity'])
                                                 <p class="font-semibold text-slate-700">
                                                     {{ \Carbon\Carbon::parse($c['latest_activity'])->translatedFormat('d M Y') }}
                                                 </p>
-                                                <p class="text-[11px] text-slate-400">
+                                                <p class="text-[10px] text-slate-400">
                                                     {{ \Carbon\Carbon::parse($c['latest_activity'])->format('H:i') }} WIB
                                                 </p>
                                             @else
@@ -253,20 +253,20 @@
                                         </td>
 
                                         <!-- Status Pemeriksaan Klien -->
-                                        <td class="py-4 px-6">
-                                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold {{ $c['status_badge'] }}">
+                                        <td class="py-2.5 px-4">
+                                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold {{ $c['status_badge'] }}">
                                                 <span class="w-1.5 h-1.5 rounded-full {{ $c['status_dot'] }} inline-block"></span>
                                                 <span>{{ $c['status_label'] }}</span>
                                             </span>
                                         </td>
 
                                         <!-- Tombol Aksi -->
-                                        <td class="py-4 px-6 text-center">
+                                        <td class="py-2.5 px-4 text-center">
                                             <div class="flex justify-center">
-                                                <a href="{{ $c['review_url'] }}" class="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-bold shadow-sm hover:shadow transition">
-                                                    <i data-lucide="clipboard-check" class="w-4 h-4"></i>
-                                                    <span>Periksa Berkas</span>
-                                                    <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                                                <a href="{{ $c['review_url'] }}" class="inline-flex items-center gap-1 px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-bold shadow-sm hover:shadow transition">
+                                                    <i data-lucide="clipboard-check" class="w-3.5 h-3.5"></i>
+                                                    <span>Periksa</span>
+                                                    <i data-lucide="chevron-right" class="w-3 h-3"></i>
                                                 </a>
                                             </div>
                                         </td>
@@ -399,10 +399,10 @@
                                                 <a href="{{ route('officer.documents.download', $doc->id) }}" class="p-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition" title="Unduh Berkas ({{ $doc->original_filename ?: 'Berkas' }})">
                                                     <i data-lucide="download" class="w-4 h-4"></i>
                                                 </a>
-                                                <button type="button" onclick="openVerifyModal('{{ $doc->id }}', '{{ addslashes($doc->document_name ?? $doc->req_document_name ?? 'Dokumen') }}', '{{ $doc->status }}', '{{ addslashes($doc->notes ?? '') }}')" class="px-2.5 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-bold flex items-center gap-1 shadow-sm transition">
+                                                <a href="{{ route('officer.documents.show', $doc->id) }}" class="px-2.5 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-bold flex items-center gap-1 shadow-sm transition">
                                                     <i data-lucide="clipboard-check" class="w-3.5 h-3.5"></i>
                                                     <span>Kaji</span>
-                                                </button>
+                                                </a>
                                             </div>
                                         </td>
                                     </tr>
@@ -450,34 +450,13 @@
             <form id="verifyDocForm" method="POST" action="">
                 @csrf
                 <div class="space-y-4">
-                    <!-- Live Audit Summary Box -->
-                    <div id="modalAuditBox" class="p-3 bg-slate-50 border border-slate-200 rounded-2xl space-y-2">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                                <i data-lucide="shield-check" class="w-4 h-4 text-blue-600"></i>
-                                <span>Audit Integritas TTD &amp; Metadata</span>
-                            </span>
-                            <span id="modalAuditScoreBadge" class="px-2 py-0.5 rounded-md font-bold text-[11px] bg-blue-50 text-blue-700 border border-blue-200">
-                                Memuat...
-                            </span>
-                        </div>
-                        <div class="space-y-1 text-[11px] text-slate-600">
-                            <p id="modalAuditSigStatus" class="flex items-center gap-1">
-                                <span class="w-1.5 h-1.5 rounded-full bg-blue-500 inline-block"></span>
-                                <span class="font-semibold text-slate-700">TTD &amp; Cap:</span> Memindai stempel &amp; tanda tangan...
-                            </p>
-                            <p id="modalAuditMetaStatus" class="flex items-center gap-1">
-                                <span class="w-1.5 h-1.5 rounded-full bg-blue-500 inline-block"></span>
-                                <span class="font-semibold text-slate-700">Metadata:</span> Memeriksa software pembuat &amp; SHA-256...
-                            </p>
-                        </div>
-                        <div class="pt-1 flex items-center justify-between border-t border-slate-200/60">
-                            <span id="modalShaShort" class="font-mono text-[10px] text-slate-400 truncate max-w-[200px]">SHA-256: -</span>
-                            <a id="modalFullReviewLink" href="#" target="_blank" class="text-[11px] text-blue-600 font-bold hover:underline flex items-center gap-0.5">
-                                <span>Buka Audit Lengkap</span>
-                                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
-                            </a>
-                        </div>
+                    <!-- Tautan Detail Dokumen -->
+                    <div class="p-3 bg-slate-50 border border-slate-200 rounded-2xl flex items-center justify-between text-xs">
+                        <span class="text-slate-600">Periksa berkas yang diunggah pelanggan sebelum menentukan status.</span>
+                        <a id="modalFullReviewLink" href="#" target="_blank" class="text-[11px] text-blue-600 font-bold hover:underline flex items-center gap-0.5 shrink-0">
+                            <span>Lihat Detail</span>
+                            <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                        </a>
                     </div>
 
                     <!-- Pilihan Keputusan Status -->
@@ -486,7 +465,7 @@
                         <div class="grid grid-cols-2 gap-2">
                             <label class="flex items-center gap-2 p-3 border border-slate-200 rounded-xl cursor-pointer hover:bg-blue-50/50 has-[:checked]:border-blue-500 has-[:checked]:bg-blue-50/30">
                                 <input type="radio" name="status" value="approved" id="statusApproved" class="text-blue-600 focus:ring-blue-500">
-                                <span class="text-xs font-bold text-blue-800">Lengkap &amp; Disetujui</span>
+                                <span class="text-xs font-bold text-blue-800">Sesuai</span>
                             </label>
 
                             <label class="flex items-center gap-2 p-3 border border-slate-200 rounded-xl cursor-pointer hover:bg-rose-50/50 has-[:checked]:border-rose-500 has-[:checked]:bg-rose-50/30">
@@ -503,13 +482,10 @@
                             <button type="button" onclick="insertDocNote('Stempel cap instansi buram/tidak terbaca. Mohon unggah hasil scan asli berwarna.')" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition">
                                 Stempel Buram
                             </button>
-                            <button type="button" onclick="insertDocNote('QR Code verifikasi tidak valid / tidak mengarah ke portal resmi instansi pemerintah.')" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition">
-                                QR Anomali
+                            <button type="button" onclick="insertDocNote('Dokumen tidak terbaca dengan jelas atau terpotong. Mohon unggah ulang berkas yang jelas.')" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition">
+                                Tidak Terbaca
                             </button>
-                            <button type="button" onclick="insertDocNote('Terdeteksi modifikasi digital pada metadata file berkas. Mohon kirimkan berkas PDF asli.')" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition">
-                                Metadata Modifikasi
-                            </button>
-                            <button type="button" onclick="insertDocNote('Lampiran persyaratan belum lengkap sesuai ketentuan teknis.')" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition">
+                            <button type="button" onclick="insertDocNote('Lampiran persyaratan belum lengkap sesuai ketentuan layanan.')" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition">
                                 Lampiran Kurang
                             </button>
                         </div>

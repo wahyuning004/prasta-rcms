@@ -22,35 +22,35 @@
         .sidebar-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased selection:bg-amber-600 selection:text-white flex h-screen overflow-hidden">
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-amber-600 selection:text-white min-h-screen flex flex-col lg:flex-row overflow-x-hidden">
 
     <!-- Dark Sidebar -->
     @include('finance.partials.sidebar')
 
     <!-- Main Content Area -->
-    <main class="flex-1 flex flex-col h-screen overflow-hidden bg-slate-50/60">
+    <main class="flex-1 min-w-0 min-h-screen flex flex-col bg-slate-50/60">
         
         <!-- Header -->
-        <header class="h-20 bg-white border-b border-slate-200 flex items-center justify-between px-8 shrink-0 relative z-10">
+        <header class="h-16 lg:h-18 bg-white border-b border-slate-200 flex items-center justify-between px-4 sm:px-6 shrink-0 sticky top-0 z-20">
             <div>
                 <div class="flex items-center gap-2">
-                    <h2 class="text-xl font-bold text-corporate">Laporan Rekapitulasi Pendapatan &amp; Arus Kas</h2>
-                    <span class="bg-emerald-100 text-emerald-800 text-[11px] font-bold px-2.5 py-0.5 rounded-full">Cash Flow &amp; Revenue</span>
+                    <h2 class="text-lg font-bold text-corporate">Laporan Rekapitulasi Pendapatan &amp; Arus Kas</h2>
+                    <span class="bg-emerald-100 text-emerald-800 text-[11px] font-bold px-2 py-0.5 rounded-full">Cash Flow &amp; Revenue</span>
                 </div>
                 <p class="text-xs text-slate-500 mt-0.5">Analisis perputaran kas masuk riil, pendapatan bersih layanan perizinan, dan kepatuhan finansial perusahaan.</p>
             </div>
 
             <div class="flex items-center gap-2">
-                <a href="{{ route('finance.reports.export.xlsx', request()->query()) }}" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all" title="Unduh Rekapitulasi Kas format Excel (.xlsx)">
-                    <i data-lucide="sheet" class="w-4 h-4"></i>
-                    <span>Ekspor Excel (.xlsx)</span>
+                <a href="{{ route('finance.reports.export.xlsx', request()->query()) }}" class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all" title="Unduh Rekapitulasi Kas format Excel (.xlsx)">
+                    <i data-lucide="sheet" class="w-3.5 h-3.5"></i>
+                    <span>Excel</span>
                 </a>
-                <a href="{{ route('finance.reports.export.pdf', request()->query()) }}" class="px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all" title="Unduh Rekapitulasi Kas format PDF (.pdf)">
-                    <i data-lucide="file-text" class="w-4 h-4"></i>
-                    <span>Ekspor PDF (.pdf)</span>
+                <a href="{{ route('finance.reports.export.pdf', request()->query()) }}" class="px-3.5 py-1.5 bg-rose-600 hover:bg-rose-500 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all" title="Unduh Rekapitulasi Kas format PDF (.pdf)">
+                    <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+                    <span>PDF</span>
                 </a>
-                <a href="{{ route('finance.reports.export', request()->query()) }}" class="px-3.5 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all" title="Unduh Format CSV">
-                    <i data-lucide="download" class="w-4 h-4"></i>
+                <a href="{{ route('finance.reports.export', request()->query()) }}" class="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all" title="Unduh Format CSV">
+                    <i data-lucide="download" class="w-3.5 h-3.5"></i>
                     <span>CSV</span>
                 </a>
             </div>
@@ -60,10 +60,10 @@
         @include('finance.partials.alerts')
 
         <!-- Scrollable Content -->
-        <div class="flex-1 overflow-y-auto p-8 pt-4 space-y-8">
+        <div class="flex-1 p-4 sm:p-6 pt-3 space-y-4">
 
             <!-- 1. Filter Periode Laporan Keuangan -->
-            <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm">
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm">
                 <form action="{{ route('finance.reports') }}" method="GET" class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                     
                     <div class="flex items-center gap-2 overflow-x-auto pb-2 lg:pb-0">
@@ -224,8 +224,8 @@
                 <div class="space-y-6">
                     
                     <!-- Kanal Rekening Bank Penerima Kas -->
-                    <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm">
-                        <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+                    <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm">
+                        <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-3">
                             <div class="flex items-center gap-2">
                                 <i data-lucide="building-2" class="w-4 h-4 text-amber-600"></i>
                                 <h4 class="font-bold text-corporate text-sm">Kanal Bank Penerima Kas</h4>
@@ -233,12 +233,12 @@
                             <span class="text-[11px] text-slate-400">Settled Inflows</span>
                         </div>
 
-                        <div class="space-y-3">
+                        <div class="space-y-2.5">
                             @forelse($channelBreakdown as $ch)
                                 @php
                                     $pct = $cashInflow > 0 ? round(($ch->total_amount / $cashInflow) * 100, 1) : 0;
                                 @endphp
-                                <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+                                <div class="p-2.5 bg-slate-50 rounded-xl border border-slate-100">
                                     <div class="flex justify-between items-center mb-1">
                                         <span class="text-xs font-bold text-corporate">{{ $ch->payment_method ?? 'Transfer Bank' }}</span>
                                         <span class="text-xs font-extrabold text-emerald-700">Rp {{ number_format((float) $ch->total_amount, 0, ',', '.') }}</span>
@@ -252,14 +252,14 @@
                                     </div>
                                 </div>
                             @empty
-                                <p class="text-xs text-slate-400 py-4 text-center">Belum ada mutasi bank pada periode ini.</p>
+                                <p class="text-xs text-slate-400 py-3 text-center">Belum ada mutasi bank pada periode ini.</p>
                             @endforelse
                         </div>
                     </div>
 
                     <!-- Distribusi Kategori Layanan -->
-                    <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm">
-                        <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+                    <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm">
+                        <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-3">
                             <div class="flex items-center gap-2">
                                 <i data-lucide="pie-chart" class="w-4 h-4 text-sky-600"></i>
                                 <h4 class="font-bold text-corporate text-sm">Kontribusi Kategori Layanan</h4>
@@ -267,12 +267,12 @@
                             <span class="text-[11px] text-slate-400">Revenue Stream</span>
                         </div>
 
-                        <div class="space-y-3">
+                        <div class="space-y-2.5">
                             @forelse($serviceBreakdown as $sb)
                                 @php
                                     $spct = $netRevenue > 0 ? round(($sb->total_revenue / $netRevenue) * 100, 1) : 0;
                                 @endphp
-                                <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+                                <div class="p-2.5 bg-slate-50 rounded-xl border border-slate-100">
                                     <div class="flex justify-between items-center mb-1">
                                         <span class="text-xs font-bold text-corporate">{{ $sb->category_name }}</span>
                                         <span class="text-xs font-extrabold text-corporate">Rp {{ number_format((float) $sb->total_revenue, 0, ',', '.') }}</span>
@@ -286,7 +286,7 @@
                                     </div>
                                 </div>
                             @empty
-                                <p class="text-xs text-slate-400 py-4 text-center">Belum ada pesanan pada periode ini.</p>
+                                <p class="text-xs text-slate-400 py-3 text-center">Belum ada pesanan pada periode ini.</p>
                             @endforelse
                         </div>
                     </div>
@@ -296,7 +296,7 @@
             </div>
 
             <!-- 4. Rincian Seluruh Transaksi & Tagihan pada Periode Terpilih -->
-            <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm">
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm">
                 <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
                     <div class="flex items-center gap-2">
                         <i data-lucide="receipt" class="w-5 h-5 text-amber-600"></i>
@@ -308,12 +308,12 @@
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse">
                         <thead>
-                            <tr class="bg-slate-50/70 border-b border-slate-100 text-xs font-bold text-slate-400 uppercase tracking-wider">
-                                <th class="py-3 px-4">Perusahaan &amp; PIC Klien</th>
-                                <th class="py-3 px-4">Layanan</th>
-                                <th class="py-3 px-4 text-right">Tagihan Bersih</th>
-                                <th class="py-3 px-4">Status Pembayaran</th>
-                                <th class="py-3 px-4 text-right">Aksi</th>
+                            <tr class="bg-slate-50/70 border-b border-slate-100 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                                <th class="py-2.5 px-4">Perusahaan &amp; PIC Klien</th>
+                                <th class="py-2.5 px-4">Layanan</th>
+                                <th class="py-2.5 px-4 text-right">Tagihan Bersih</th>
+                                <th class="py-2.5 px-4">Status Pembayaran</th>
+                                <th class="py-2.5 px-4 text-right">Aksi</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100 text-xs">
@@ -322,7 +322,7 @@
                                     $meta = $ord->paymentStatusMeta();
                                 @endphp
                                 <tr class="hover:bg-slate-50/60 transition-colors">
-                                    <td class="py-3 px-4">
+                                    <td class="py-2.5 px-4">
                                         <p class="font-bold text-corporate">{{ $ord->user->company_name ?: $ord->user->name }}</p>
                                         <p class="text-[11px] text-slate-500">{{ $ord->user->name }} ({{ $ord->user->phone ?? '-' }})</p>
                                         
@@ -333,16 +333,16 @@
                                             </span>
                                         </div>
                                     </td>
-                                    <td class="py-3 px-4">
+                                    <td class="py-2.5 px-4">
                                         <p class="font-medium text-slate-700">{{ $ord->service->name ?? 'Layanan' }}</p>
                                         @if($ord->promo_code)
                                             <span class="text-[10px] text-indigo-600 font-semibold">Promo: {{ $ord->promo_code }}</span>
                                         @endif
                                     </td>
-                                    <td class="py-3 px-4 text-right font-extrabold text-corporate">
+                                    <td class="py-2.5 px-4 text-right font-extrabold text-corporate">
                                         Rp {{ number_format($ord->total_cost, 0, ',', '.') }}
                                     </td>
-                                    <td class="py-3 px-4">
+                                    <td class="py-2.5 px-4">
                                         @if($meta['code'] === 'paid')
                                             <span class="inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full text-[10px] font-bold">
                                                 <i data-lucide="check-circle" class="w-3 h-3"></i> Lunas

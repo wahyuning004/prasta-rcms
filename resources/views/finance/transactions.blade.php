@@ -22,40 +22,40 @@
         .sidebar-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased selection:bg-amber-600 selection:text-white flex h-screen overflow-hidden">
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-amber-600 selection:text-white min-h-screen flex flex-col lg:flex-row overflow-x-hidden">
 
     <!-- Dark Sidebar -->
     @include('finance.partials.sidebar')
 
     <!-- Main Content Area -->
-    <main class="flex-1 flex flex-col h-screen overflow-hidden bg-slate-50/60">
+    <main class="flex-1 min-w-0 min-h-screen flex flex-col bg-slate-50/60">
         
         <!-- Header -->
-        <header class="h-20 bg-white border-b border-slate-200 flex items-center justify-between px-8 shrink-0 relative z-10">
+        <header class="h-16 lg:h-18 bg-white border-b border-slate-200 flex items-center justify-between px-4 sm:px-6 shrink-0 sticky top-0 z-20">
             <div>
                 <div class="flex items-center gap-2">
-                    <h2 class="text-xl font-bold text-corporate">Monitoring Transaksi &amp; Status Pelanggan</h2>
-                    <span class="bg-amber-100 text-amber-800 text-[11px] font-bold px-2.5 py-0.5 rounded-full">Buku Besar Transaksi</span>
+                    <h2 class="text-lg font-bold text-corporate">Monitoring Transaksi &amp; Status Pelanggan</h2>
+                    <span class="bg-amber-100 text-amber-800 text-[11px] font-bold px-2 py-0.5 rounded-full">Buku Besar Transaksi</span>
                 </div>
                 <p class="text-xs text-slate-500 mt-0.5">Pantau status tagihan invoice, kepatuhan pembayaran pelanggan, dan rincian transaksi per pesanan.</p>
             </div>
 
             <div class="flex items-center gap-2">
-                <a href="{{ route('finance.invoices') }}" class="px-3.5 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all">
-                    <i data-lucide="file-text" class="w-4 h-4"></i>
-                    <span>Kelola Invoice Tagihan</span>
+                <a href="{{ route('finance.invoices') }}" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all">
+                    <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+                    <span>Kelola Invoice</span>
                 </a>
-                <a href="{{ route('finance.reports') }}" class="px-3.5 py-2 bg-purple-600 hover:bg-purple-500 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all">
-                    <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+                <a href="{{ route('finance.reports') }}" class="px-3 py-1.5 bg-purple-600 hover:bg-purple-500 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all">
+                    <i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i>
                     <span>Laporan Kas</span>
                 </a>
-                <a href="{{ route('finance.export.xlsx') }}" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all" title="Unduh Transaksi format Excel (.xlsx)">
-                    <i data-lucide="sheet" class="w-4 h-4"></i>
-                    <span>Ekspor Excel (.xlsx)</span>
+                <a href="{{ route('finance.export.xlsx') }}" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all" title="Unduh Transaksi format Excel (.xlsx)">
+                    <i data-lucide="sheet" class="w-3.5 h-3.5"></i>
+                    <span>Excel</span>
                 </a>
-                <a href="{{ route('finance.export.pdf') }}" class="px-3.5 py-2 bg-rose-600 hover:bg-rose-500 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all" title="Unduh Transaksi format PDF (.pdf)">
-                    <i data-lucide="file-text" class="w-4 h-4"></i>
-                    <span>Ekspor PDF (.pdf)</span>
+                <a href="{{ route('finance.export.pdf') }}" class="px-3 py-1.5 bg-rose-600 hover:bg-rose-500 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all" title="Unduh Transaksi format PDF (.pdf)">
+                    <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+                    <span>PDF</span>
                 </a>
             </div>
         </header>
@@ -64,41 +64,41 @@
         @include('finance.partials.alerts')
 
         <!-- Scrollable Content -->
-        <div class="flex-1 overflow-y-auto p-8 pt-4 space-y-6">
+        <div class="flex-1 p-4 sm:p-6 pt-3 space-y-4">
 
             <!-- 1. Statistik Ringkasan Transaksi Keuangan -->
             @if(isset($txSummary))
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+                <div class="bg-white rounded-xl p-3.5 sm:p-4 border border-slate-200/80 shadow-sm">
                     <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Transaksi</p>
-                    <h3 class="text-2xl font-black text-corporate mt-1">Rp {{ number_format($txSummary['totalVolume'], 0, ',', '.') }}</h3>
-                    <p class="text-xs text-slate-500 mt-0.5">{{ $txSummary['totalCount'] }} total transaksi</p>
+                    <h3 class="text-xl font-extrabold text-corporate mt-0.5">Rp {{ number_format($txSummary['totalVolume'], 0, ',', '.') }}</h3>
+                    <p class="text-[11px] text-slate-500 mt-0.5">{{ $txSummary['totalCount'] }} total transaksi</p>
                 </div>
-                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+                <div class="bg-white rounded-xl p-3.5 sm:p-4 border border-slate-200/80 shadow-sm">
                     <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-600">Lunas (Paid)</p>
-                    <h3 class="text-2xl font-black text-emerald-600 mt-1">Rp {{ number_format($txSummary['paidVolume'], 0, ',', '.') }}</h3>
-                    <p class="text-xs text-emerald-700 font-medium">{{ $txSummary['paidCount'] }} selesai bayar</p>
+                    <h3 class="text-xl font-extrabold text-emerald-600 mt-0.5">Rp {{ number_format($txSummary['paidVolume'], 0, ',', '.') }}</h3>
+                    <p class="text-[11px] text-emerald-700 font-medium">{{ $txSummary['paidCount'] }} selesai bayar</p>
                 </div>
-                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+                <div class="bg-white rounded-xl p-3.5 sm:p-4 border border-slate-200/80 shadow-sm">
                     <p class="text-[11px] font-bold uppercase tracking-wider text-blue-600">Belum Bayar (Unpaid)</p>
-                    <h3 class="text-2xl font-black text-blue-600 mt-1">Rp {{ number_format($txSummary['unpaidVolume'], 0, ',', '.') }}</h3>
-                    <p class="text-xs text-blue-700 font-medium">{{ $txSummary['unpaidCount'] }} menunggu bayar</p>
+                    <h3 class="text-xl font-extrabold text-blue-600 mt-0.5">Rp {{ number_format($txSummary['unpaidVolume'], 0, ',', '.') }}</h3>
+                    <p class="text-[11px] text-blue-700 font-medium">{{ $txSummary['unpaidCount'] }} menunggu bayar</p>
                 </div>
-                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+                <div class="bg-white rounded-xl p-3.5 sm:p-4 border border-slate-200/80 shadow-sm">
                     <p class="text-[11px] font-bold uppercase tracking-wider text-amber-600">Verifikasi</p>
-                    <h3 class="text-2xl font-black text-amber-600 mt-1">{{ $txSummary['pendingVerificationCount'] }}</h3>
-                    <p class="text-xs text-amber-700 font-medium">Bukti transfer audit</p>
+                    <h3 class="text-xl font-extrabold text-amber-600 mt-0.5">{{ $txSummary['pendingVerificationCount'] }}</h3>
+                    <p class="text-[11px] text-amber-700 font-medium">Bukti transfer audit</p>
                 </div>
-                <div class="bg-white rounded-2xl p-5 border {{ ($txSummary['cancelledCount'] ?? 0) > 0 ? 'border-rose-200/90 bg-rose-50/20' : 'border-slate-200/80' }} shadow-sm">
+                <div class="bg-white rounded-xl p-3.5 sm:p-4 border {{ ($txSummary['cancelledCount'] ?? 0) > 0 ? 'border-rose-200/90 bg-rose-50/20' : 'border-slate-200/80' }} shadow-sm">
                     <p class="text-[11px] font-bold uppercase tracking-wider text-rose-600">Pesanan Dibatalkan</p>
-                    <h3 class="text-2xl font-black text-rose-600 mt-1">{{ $txSummary['cancelledCount'] ?? 0 }}</h3>
-                    <p class="text-xs text-rose-700 font-medium">Rp {{ number_format($txSummary['cancelledVolume'] ?? 0, 0, ',', '.') }} batal</p>
+                    <h3 class="text-xl font-extrabold text-rose-600 mt-0.5">{{ $txSummary['cancelledCount'] ?? 0 }}</h3>
+                    <p class="text-[11px] text-rose-700 font-medium">Rp {{ number_format($txSummary['cancelledVolume'] ?? 0, 0, ',', '.') }} batal</p>
                 </div>
             </div>
             @endif
 
             <!-- 2. Filter Tabs, Date Range & Search Bar -->
-            <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm">
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm">
                 
                 <form action="{{ route('finance.transactions') }}" method="GET" class="space-y-4">
                     
@@ -174,15 +174,16 @@
                 </form>
 
                 <!-- Transactions Table -->
-                <div class="overflow-x-auto mt-6">
+                <div class="overflow-x-auto mt-4">
                     <table class="w-full text-left border-collapse">
                         <thead>
-                            <tr class="bg-slate-50/70 border-b border-slate-100 text-xs font-bold text-slate-400 uppercase tracking-wider">
-                                <th class="py-4 px-6">Perusahaan / PIC Klien</th>
-                                <th class="py-4 px-6">Layanan Perizinan</th>
-                                <th class="py-4 px-6">Rincian Biaya (IDR)</th>
-                                <th class="py-4 px-6">Status Pembayaran</th>
-                                <th class="py-4 px-6 text-right">Aksi Dokumen</th>
+                            <tr class="bg-slate-50/70 border-b border-slate-100 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                                <th class="py-2.5 px-4">Perusahaan / PIC &amp; Order</th>
+                                <th class="py-2.5 px-4">Layanan Perizinan</th>
+                                <th class="py-2.5 px-4">Nominal</th>
+                                <th class="py-2.5 px-4">Status Pembayaran</th>
+                                <th class="py-2.5 px-4">Status Proyek</th>
+                                <th class="py-2.5 px-4 text-right">Aksi Dokumen</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100 text-sm">
@@ -194,13 +195,12 @@
                                     $basePrice = $ord->base_price > 0 ? $ord->base_price : ($ord->total_cost + $ord->discount_amount);
                                 @endphp
                                 <tr class="{{ $isCancelled ? 'bg-rose-50/20 hover:bg-rose-50/40' : 'hover:bg-slate-50/60' }} transition-colors">
-                                    <td class="py-4 px-6">
+                                    <td class="py-2.5 px-4">
                                         <p class="font-bold text-corporate text-xs">{{ $ord->user->company_name ?? $ord->user->name }}</p>
                                         <p class="text-[11px] text-slate-500">PIC: {{ $ord->user->name }}</p>
-                                        <p class="text-[10px] text-slate-400 font-mono">{{ $ord->user->email }} &bull; {{ $ord->user->phone ?? '-' }}</p>
                                         
-                                        <!-- Nomor Pesanan di Bawah Nomor Telepon -->
-                                        <div class="mt-1.5 flex items-center gap-2 flex-wrap">
+                                        <!-- Nomor Pesanan & Tanggal -->
+                                        <div class="mt-1 flex items-center gap-1.5 flex-wrap">
                                             <span class="font-mono text-[10px] font-bold bg-slate-900 text-white px-2 py-0.5 rounded-md inline-flex items-center gap-1">
                                                 <span>{{ $ord->order_number }}</span>
                                                 @if($isCancelled)
@@ -208,76 +208,66 @@
                                                 @endif
                                             </span>
                                             <span class="text-[10px] text-slate-400 font-sans">
-                                                {{ date('d M Y, H:i', strtotime($ord->created_at)) }}
+                                                {{ date('d M Y', strtotime($ord->created_at)) }}
                                             </span>
                                         </div>
                                     </td>
-                                    <td class="py-4 px-6">
+                                    <td class="py-2.5 px-4">
                                         <p class="text-xs font-semibold text-slate-700">{{ $ord->service->name ?? 'Layanan Perizinan' }}</p>
-                                        <span class="inline-block text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full mt-0.5">
-                                            {{ $ord->service->category->name ?? 'Umum' }}
-                                        </span>
-                                    </td>
-                                    <td class="py-4 px-6 text-xs">
-                                        <p class="font-bold text-corporate text-sm">Rp {{ number_format($ord->total_cost, 0, ',', '.') }}</p>
                                         @if($ord->promo_code)
                                             <span class="inline-block text-[10px] bg-indigo-50 text-indigo-700 font-bold px-2 py-0.5 rounded-full mt-0.5">
                                                 Kupon: {{ $ord->promo_code }}
                                             </span>
                                         @endif
+                                    </td>
+                                    <td class="py-2.5 px-4 text-xs">
+                                        <p class="font-bold text-corporate text-xs">Rp {{ number_format($ord->total_cost, 0, ',', '.') }}</p>
                                         @if($ord->discount_amount > 0)
-                                            <p class="text-[10px] text-emerald-600 font-medium line-through">
-                                                Rp {{ number_format($basePrice, 0, ',', '.') }}
-                                            </p>
-                                            <span class="text-[10px] bg-emerald-50 text-emerald-700 font-bold px-1.5 py-0.5 rounded">
-                                                Diskon: -Rp {{ number_format($ord->discount_amount, 0, ',', '.') }}
+                                            <span class="text-[10px] text-emerald-700 font-semibold">
+                                                Hemat: Rp {{ number_format($ord->discount_amount, 0, ',', '.') }}
                                             </span>
                                         @endif
                                     </td>
-                                    <td class="py-4 px-6">
+                                    <td class="py-2.5 px-4">
                                         @if($isCancelled)
                                             <div>
-                                                <span class="inline-flex items-center gap-1 bg-rose-100 text-rose-800 border border-rose-300 px-2.5 py-0.5 rounded-full text-xs font-bold">
-                                                    <i data-lucide="x-circle" class="w-3.5 h-3.5 text-rose-600"></i> Dibatalkan
+                                                <span class="inline-flex items-center gap-1 bg-rose-100 text-rose-800 border border-rose-300 px-2 py-0.5 rounded-full text-xs font-bold">
+                                                    <i data-lucide="x-circle" class="w-3.5 h-3.5 text-rose-600"></i> Batal
                                                 </span>
-                                                <div class="mt-2 p-2.5 bg-rose-50 border border-rose-200/80 rounded-xl text-xs text-rose-950 shadow-xs max-w-xs">
-                                                    <div class="flex items-center gap-1 text-rose-800 font-bold text-[11px] mb-1">
-                                                        <i data-lucide="info" class="w-3.5 h-3.5 text-rose-600 shrink-0"></i>
+                                                <div class="mt-1 p-1.5 bg-rose-50 border border-rose-200/80 rounded-lg text-xs text-rose-950 max-w-xs">
+                                                    <div class="flex items-center gap-1 text-rose-800 font-bold text-[10px]">
+                                                        <i data-lucide="info" class="w-3 h-3 text-rose-600 shrink-0"></i>
                                                         <span>Keterangan Pembatalan:</span>
                                                     </div>
-                                                    <p class="text-[11px] text-slate-700 leading-relaxed font-sans">
+                                                    <p class="text-[11px] text-slate-700 leading-snug font-sans mt-0.5">
                                                         {{ $ord->cancellationReason() ?: 'Pesanan dibatalkan oleh pelanggan sebelum pembayaran diselesaikan.' }}
                                                     </p>
-                                                    @if($ord->cancellationDate())
-                                                        <p class="text-[10px] text-rose-600 font-medium mt-1 flex items-center gap-1">
-                                                            <i data-lucide="calendar" class="w-3 h-3 text-rose-400"></i>
-                                                            <span>Waktu Batal: {{ $ord->cancellationDate() }}</span>
-                                                        </p>
-                                                    @endif
                                                 </div>
                                             </div>
                                         @elseif($paymentCode === 'paid')
-                                            <span class="inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 rounded-full text-xs font-bold">
+                                            <span class="inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full text-xs font-bold">
                                                 <i data-lucide="check-circle" class="w-3.5 h-3.5"></i> Lunas
                                             </span>
-                                            <p class="text-[10px] text-slate-400 mt-0.5">Metode: {{ $ord->latestPayment?->payment_method ?? 'Transfer Bank' }}</p>
                                         @elseif($paymentCode === 'waiting_verification')
-                                            <span class="inline-flex items-center gap-1 bg-amber-50 text-amber-700 border border-amber-200 px-2.5 py-0.5 rounded-full text-xs font-bold">
-                                                <i data-lucide="clock" class="w-3.5 h-3.5"></i> Menunggu Verifikasi
+                                            <span class="inline-flex items-center gap-1 bg-amber-50 text-amber-700 border border-amber-200 px-2 py-0.5 rounded-full text-xs font-bold">
+                                                <i data-lucide="clock" class="w-3.5 h-3.5"></i> Verifikasi
                                             </span>
-                                            <p class="text-[10px] text-amber-600 mt-0.5">Bukti transfer terunggah</p>
                                         @elseif($paymentCode === 'rejected')
-                                            <span class="inline-flex items-center gap-1 bg-rose-50 text-rose-700 border border-rose-200 px-2.5 py-0.5 rounded-full text-xs font-bold">
+                                            <span class="inline-flex items-center gap-1 bg-rose-50 text-rose-700 border border-rose-200 px-2 py-0.5 rounded-full text-xs font-bold">
                                                 <i data-lucide="x-circle" class="w-3.5 h-3.5"></i> Ditolak
                                             </span>
                                         @else
-                                            <span class="inline-flex items-center gap-1 bg-slate-100 text-slate-600 border border-slate-200 px-2.5 py-0.5 rounded-full text-xs font-bold">
+                                            <span class="inline-flex items-center gap-1 bg-slate-100 text-slate-600 border border-slate-200 px-2 py-0.5 rounded-full text-xs font-bold">
                                                 <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> Belum Bayar
                                             </span>
-                                            <p class="text-[10px] text-slate-400 mt-0.5">Menunggu transfer klien</p>
                                         @endif
                                     </td>
-                                    <td class="py-4 px-6 text-right">
+                                    <td class="py-2.5 px-4">
+                                        <span class="inline-flex items-center gap-1 bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full text-xs font-medium">
+                                            {{ $ord->statusLabel() }}
+                                        </span>
+                                    </td>
+                                    <td class="py-2.5 px-4 text-right">
                                         @if($isCancelled)
                                             <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-rose-500 bg-rose-50 px-2 py-1 rounded-lg border border-rose-100">
                                                 <i data-lucide="slash" class="w-3 h-3"></i> Akses Dinonaktifkan
@@ -296,7 +286,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="5" class="py-12 text-center text-slate-400 text-sm">
+                                    <td colspan="6" class="py-12 text-center text-slate-400 text-sm">
                                         <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-2">
                                             <i data-lucide="inbox" class="w-6 h-6"></i>
                                         </div>

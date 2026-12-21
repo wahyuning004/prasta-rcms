@@ -17,28 +17,45 @@ use Illuminate\View\View;
 class LegalController extends Controller
 {
     /**
-     * Dashboard khusus Legal & Regulatory Specialist.
-     * ATURAN KETAT ALUR SISTEM:
-     * - Legal TIDAK BERHUBUNGAN LANGSUNG DENGAN PELANGGAN.
-     * - Legal HANYA menerima berkas yang sudah lolos validasi dari Dokumen & Officer.
-     * - Legal bertugas menghubungkan proses dengan Instansi / Kementerian.
+     * Daftar status berkas yang menjadi kewenangan Bagian Legal.
+     *
+     * @return array<int, string>
      */
-    public function dashboard(Request $request): View
+    protected function legalAllowedStatuses(): array
     {
-        $user = Auth::user();
-
-        // Status berkas yang menjadi kewenangan Legal (hanya yang sudah divalidasi & diteruskan)
-        $legalAllowedStatuses = [
+        return [
             ClientDocument::STATUS_DITERUSKAN_KE_LEGAL,
             ClientDocument::STATUS_MENUNGGU_PROSES_LEGAL,
             ClientDocument::STATUS_DIPROSES_KE_INSTANSI,
             ClientDocument::STATUS_MENUNGGU_HASIL_INSTANSI,
             ClientDocument::STATUS_DITOLAK_INSTANSI,
             ClientDocument::STATUS_DISETUJUI_INSTANSI,
-            'approved', // Kompatibilitas data valid terdahulu
         ];
+    }
 
-        // 1. Antrean Kajian Berkas Teknis / Legalitas (Terisolasi hanya berkas lolos validasi)
+    /**
+     * Hitung statistik ringkas Legal & Regulatory untuk header dan sidebar.
+     *
+     * @return array<string, int>
+     */
+    protected function buildLegalStats(): array
+    {
+        return [
+            'pendingDocs' => DB::table('client_documents')->whereIn('status', [ClientDocument::STATUS_DITERUSKAN_KE_LEGAL, ClientDocument::STATUS_MENUNGGU_PROSES_LEGAL])->count(),
+            'inProgressDocs' => DB::table('client_documents')->whereIn('status', [ClientDocument::STATUS_DIPROSES_KE_INSTANSI, ClientDocument::STATUS_MENUNGGU_HASIL_INSTANSI])->count(),
+            'approvedDocs' => DB::table('client_documents')->whereIn('status', [ClientDocument::STATUS_DISETUJUI_INSTANSI])->count(),
+            'rejectedDocs' => DB::table('client_documents')->whereIn('status', [ClientDocument::STATUS_DITOLAK_INSTANSI])->count(),
+            'totalDocs' => DB::table('client_documents')->whereIn('status', $this->legalAllowedStatuses())->count(),
+        ];
+    }
+
+    /**
+     * Ambil daftar berkas teknis/legalitas yang boleh diakses bagian Legal.
+     */
+    protected function queryLegalDocuments(Request $request, $user)
+    {
+        $legalAllowedStatuses = $this->legalAllowedStatuses();
+
         $documentsQuery = ClientDocument::with(['order.user', 'requirement', 'versions'])
             ->leftJoin('orders', 'client_documents.order_id', '=', 'orders.id')
             ->leftJoin('users', 'orders.user_id', '=', 'users.id')
@@ -53,7 +70,6 @@ class LegalController extends Controller
                 'service_requirements.is_mandatory'
             );
 
-        // Filter ketat: jika bukan admin/direktur, Legal HANYA melihat berkas yang sudah diteruskan
         if (! ($user->isAdmin())) {
             $documentsQuery->whereIn('client_documents.status', $legalAllowedStatuses);
         }
@@ -63,28 +79,112 @@ class LegalController extends Controller
             $documentsQuery->where('client_documents.status', $filterStatus);
         }
 
-        $documents = $documentsQuery->latest('client_documents.created_at')->get();
+        return $documentsQuery->latest('client_documents.created_at')->get();
+    }
 
-        // Riwayat Projek Aktif
-        $orders = DB::table('orders')
+    /**
+     * Ambil daftar pesanan aktif untuk pembaruan progres dan hasil resmi.
+     */
+    protected function getActiveOrders()
+    {
+        return DB::table('orders')
             ->leftJoin('users', 'orders.user_id', '=', 'users.id')
             ->where('orders.status', '!=', 'cancelled')
             ->select('orders.*', 'users.name as client_name', 'users.company_name')
             ->latest('orders.created_at')
             ->get();
+    }
 
-        // Statistik Legal & Regulatory Berdasarkan Alur Instansi
-        $stats = [
-            'pendingDocs' => DB::table('client_documents')->whereIn('status', [ClientDocument::STATUS_DITERUSKAN_KE_LEGAL, ClientDocument::STATUS_MENUNGGU_PROSES_LEGAL, 'approved'])->count(),
-            'inProgressDocs' => DB::table('client_documents')->whereIn('status', [ClientDocument::STATUS_DIPROSES_KE_INSTANSI, ClientDocument::STATUS_MENUNGGU_HASIL_INSTANSI])->count(),
-            'approvedDocs' => DB::table('client_documents')->whereIn('status', [ClientDocument::STATUS_DISETUJUI_INSTANSI, 'approved'])->count(),
-            'rejectedDocs' => DB::table('client_documents')->whereIn('status', [ClientDocument::STATUS_DITOLAK_INSTANSI, 'rejected'])->count(),
-            'totalDocs' => DB::table('client_documents')->whereIn('status', $legalAllowedStatuses)->count(),
-        ];
+    /**
+     * Dashboard ringkasan / monitoring Legal & Regulatory Specialist.
+     */
+    public function dashboard(Request $request): View
+    {
+        $user = Auth::user();
+        $stats = $this->buildLegalStats();
+        $recentDocuments = $this->queryLegalDocuments($request, $user)->take(5);
+        $activeOrdersCount = $this->getActiveOrders()->count();
 
+        return view('legal.dashboard', compact('user', 'stats', 'recentDocuments', 'activeOrdersCount'));
+    }
+
+    /**
+     * Halaman terpisah: Antrean Kajian Berkas Teknis & Legalitas ke Instansi (dikelompokkan per perusahaan).
+     */
+    public function documents(Request $request): View
+    {
+        $user = Auth::user();
+        $stats = $this->buildLegalStats();
+        $filterStatus = $request->get('status');
+        $search = trim((string) $request->get('q', ''));
+        $documents = $this->queryLegalDocuments($request, $user);
+
+        if ($search !== '') {
+            $needle = strtolower($search);
+            $documents = $documents->filter(function ($doc) use ($needle) {
+                return str_contains(strtolower((string) ($doc->company_name ?? '')), $needle)
+                    || str_contains(strtolower((string) ($doc->client_name ?? '')), $needle)
+                    || str_contains(strtolower((string) ($doc->order_number ?? '')), $needle)
+                    || str_contains(strtolower((string) ($doc->document_name ?? $doc->req_document_name ?? '')), $needle);
+            })->values();
+        }
+
+        $groupedByCompany = $documents
+            ->groupBy(fn ($doc) => trim((string) ($doc->company_name ?: 'Tanpa Nama Perusahaan')))
+            ->map(function ($docs, $companyName) {
+                $first = $docs->first();
+
+                return (object) [
+                    'company_name' => $companyName,
+                    'client_name' => $first?->client_name ?? '-',
+                    'total' => $docs->count(),
+                    'pending' => $docs->whereIn('status', [ClientDocument::STATUS_DITERUSKAN_KE_LEGAL, ClientDocument::STATUS_MENUNGGU_PROSES_LEGAL])->count(),
+                    'processing' => $docs->whereIn('status', [ClientDocument::STATUS_DIPROSES_KE_INSTANSI, ClientDocument::STATUS_MENUNGGU_HASIL_INSTANSI])->count(),
+                    'approved' => $docs->whereIn('status', [ClientDocument::STATUS_DISETUJUI_INSTANSI, 'approved'])->count(),
+                    'rejected' => $docs->whereIn('status', [ClientDocument::STATUS_DITOLAK_INSTANSI, 'rejected'])->count(),
+                    'documents' => $docs->values(),
+                ];
+            })
+            ->values();
+
+        return view('legal.documents', compact('user', 'stats', 'documents', 'groupedByCompany', 'filterStatus', 'search'));
+    }
+
+    /**
+     * Halaman terpisah: Pembaruan Progres Pengerjaan Proyek & Penyerahan Hasil Resmi.
+     */
+    public function tracking(): View
+    {
+        $user = Auth::user();
+        $stats = $this->buildLegalStats();
+        $orders = $this->getActiveOrders();
         $stages = OrderProgressService::stages();
 
-        return view('legal.dashboard', compact('user', 'documents', 'orders', 'stats', 'filterStatus', 'stages'));
+        return view('legal.tracking', compact('user', 'stats', 'orders', 'stages'));
+    }
+
+    /**
+     * Halaman terpisah: Checksheet Kepatuhan Regulasi Standar Industri.
+     */
+    public function checksheet(): View
+    {
+        $user = Auth::user();
+        $stats = $this->buildLegalStats();
+        $orders = $this->getActiveOrders();
+
+        return view('legal.checksheet', compact('user', 'stats', 'orders'));
+    }
+
+    /**
+     * Halaman terpisah: Daftar Berita Acara Kajian (BAK) resmi.
+     */
+    public function bak(Request $request): View
+    {
+        $user = Auth::user();
+        $stats = $this->buildLegalStats();
+        $documents = $this->queryLegalDocuments($request, $user);
+
+        return view('legal.bak', compact('user', 'stats', 'documents'));
     }
 
     /**
@@ -262,6 +362,25 @@ class LegalController extends Controller
     /**
      * Penerbitan Berita Acara Kajian Teknis (BAK) Resmi.
      */
+    public function previewDocument(int $id, \App\Services\SecureDocumentStorageService $storageService): \Symfony\Component\HttpFoundation\BinaryFileResponse
+    {
+        $document = ClientDocument::findOrFail($id);
+
+        foreach (['local', 'public'] as $disk) {
+            if (\Illuminate\Support\Facades\Storage::disk($disk)->exists($document->file_path)) {
+                $fullPath = \Illuminate\Support\Facades\Storage::disk($disk)->path($document->file_path);
+                $filename = $document->original_filename ?: basename($document->file_path);
+
+                return response()->file($fullPath, [
+                    'Content-Disposition' => 'inline; filename="'.$filename.'"',
+                    'X-Content-Type-Options' => 'nosniff',
+                ]);
+            }
+        }
+
+        return $storageService->serveDocumentDownload($document, Auth::user());
+    }
+
     public function generateBak(int $id): View|RedirectResponse
     {
         $document = DB::table('client_documents')

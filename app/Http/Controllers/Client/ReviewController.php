@@ -53,7 +53,10 @@ class ReviewController extends Controller
             ? 'Penilaian dan ulasan Anda berhasil diperbarui. Terima kasih!'
             : 'Terima kasih! Penilaian dan ulasan Anda berhasil dikirim.';
 
-        return redirect()->route('klien.orders.show', $order->id)
-            ->with('success', $msg);
+        if ($request->filled('redirect_to')) {
+            return redirect($request->input('redirect_to'))->with('success', $msg);
+        }
+
+        return redirect()->route('klien.orders.show', $order->id)->with('success', $msg);
     }
 }

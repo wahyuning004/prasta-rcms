@@ -20,24 +20,24 @@
         .sidebar-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased selection:bg-blue-600 selection:text-white flex h-screen overflow-hidden">
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-blue-600 selection:text-white min-h-screen flex flex-col lg:flex-row overflow-x-hidden">
 
     <!-- Dark Sidebar Officer -->
     @include('officer.partials.sidebar')
 
     <!-- Main Content Area -->
-    <main class="flex-1 flex flex-col h-screen overflow-hidden bg-slate-50/60">
+    <main class="flex-1 min-w-0 min-h-screen flex flex-col bg-slate-50/60">
         
         <!-- Header -->
-        <header class="min-h-16 lg:h-20 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between px-4 sm:px-8 py-3 lg:py-0 shrink-0 relative z-10 gap-3">
+        <header class="min-h-16 lg:h-18 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between px-4 sm:px-6 py-2.5 lg:py-0 shrink-0 sticky top-0 z-20 gap-3">
             <div class="flex items-center gap-3">
                 <button type="button" onclick="toggleOfficerSidebar()" class="lg:hidden p-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 shrink-0">
                     <i data-lucide="menu" class="w-5 h-5"></i>
                 </button>
                 <div>
                     <div class="flex items-center gap-2">
-                        <h2 class="text-base sm:text-xl font-bold text-corporate truncate">Pemantauan SLA Proyek</h2>
-                        <span class="hidden sm:inline-block bg-blue-100 text-blue-800 text-[11px] font-bold px-2.5 py-0.5 rounded-full">SLA Tracker</span>
+                        <h2 class="text-base sm:text-lg font-bold text-corporate truncate">Pemantauan SLA Proyek</h2>
+                        <span class="hidden sm:inline-block bg-blue-100 text-blue-800 text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full">SLA Tracker</span>
                     </div>
                     <p class="text-xs text-slate-500 mt-0.5 hidden sm:block">Monitoring target penyelesaian izin, sisa hari kerja, dan kendali linimasa setiap mitra.</p>
                 </div>
@@ -45,18 +45,9 @@
 
             <div class="flex items-center gap-2 sm:gap-2.5">
                 @include('partials.notification-dropdown')
-                <a href="{{ route('officer.projects.export-excel', request()->all()) }}" title="Unduh Laporan Rekapitulasi Format Excel (.xlsx)" class="px-3 py-1.5 sm:px-3.5 sm:py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
-                    <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
-                    <span class="hidden sm:inline">Ekspor Excel</span>
-                </a>
-                <a href="{{ route('officer.projects.export-pdf', request()->all()) }}" target="_blank" title="Cetak / Unduh Laporan Rekapitulasi Format PDF (.pdf)" class="px-3 py-1.5 sm:px-3.5 sm:py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
-                    <i data-lucide="file-text" class="w-4 h-4"></i>
-                    <span class="hidden sm:inline">Ekspor PDF</span>
-                </a>
-            </div>
-                <a href="{{ route('officer.dashboard') }}" class="px-4 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
+                <a href="{{ route('officer.dashboard') }}" class="px-3 py-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
                     <i data-lucide="arrow-left" class="w-4 h-4"></i>
-                    <span>Kembali ke Dasbor</span>
+                    <span class="hidden sm:inline">Kembali ke Dasbor</span>
                 </a>
             </div>
         </header>
@@ -64,41 +55,41 @@
         <!-- Flash Messages -->
         @include('officer.partials.alerts')
 
-        <!-- Scrollable Content -->
-        <div class="flex-1 overflow-y-auto p-8 space-y-6 sidebar-scroll">
+        <!-- Content -->
+        <div class="flex-1 p-4 sm:p-6 space-y-4">
 
             <!-- Stat Summary Mini -->
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
-                    <p class="text-[11px] font-bold text-slate-400 uppercase">Projek Aktif</p>
-                    <h4 class="text-2xl font-extrabold text-corporate mt-0.5">{{ $stats['activeProjects'] }}</h4>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div class="bg-white p-3.5 rounded-xl border border-slate-200/80 shadow-sm">
+                    <p class="text-[10px] font-bold text-slate-400 uppercase">Projek Aktif</p>
+                    <h4 class="text-xl font-extrabold text-corporate mt-0.5">{{ $stats['activeProjects'] }}</h4>
                 </div>
 
-                <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
-                    <p class="text-[11px] font-bold text-amber-500 uppercase">&le; 3 Hari (Kritis)</p>
-                    <h4 class="text-2xl font-extrabold text-amber-600 mt-0.5">{{ $stats['criticalProjects'] }}</h4>
+                <div class="bg-white p-3.5 rounded-xl border border-slate-200/80 shadow-sm">
+                    <p class="text-[10px] font-bold text-amber-500 uppercase">&le; 3 Hari (Kritis)</p>
+                    <h4 class="text-xl font-extrabold text-amber-600 mt-0.5">{{ $stats['criticalProjects'] }}</h4>
                 </div>
 
-                <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
-                    <p class="text-[11px] font-bold text-rose-500 uppercase">Lewat Tenggat</p>
-                    <h4 class="text-2xl font-extrabold text-rose-600 mt-0.5">{{ $stats['overdueProjects'] }}</h4>
+                <div class="bg-white p-3.5 rounded-xl border border-slate-200/80 shadow-sm">
+                    <p class="text-[10px] font-bold text-rose-500 uppercase">Lewat Tenggat</p>
+                    <h4 class="text-xl font-extrabold text-rose-600 mt-0.5">{{ $stats['overdueProjects'] }}</h4>
                 </div>
 
-                <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
-                    <p class="text-[11px] font-bold text-blue-600 uppercase">Selesai</p>
-                    <h4 class="text-2xl font-extrabold text-blue-600 mt-0.5">{{ $stats['completedProjects'] }}</h4>
+                <div class="bg-white p-3.5 rounded-xl border border-slate-200/80 shadow-sm">
+                    <p class="text-[10px] font-bold text-blue-600 uppercase">Selesai</p>
+                    <h4 class="text-xl font-extrabold text-blue-600 mt-0.5">{{ $stats['completedProjects'] }}</h4>
                 </div>
             </div>
 
             <!-- Filter Bar -->
-            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <form method="GET" action="{{ route('officer.projects') }}" class="flex flex-wrap items-center gap-3 w-full md:w-auto">
-                    <div class="relative flex-1 md:w-72">
-                        <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                        <input type="text" name="q" value="{{ $projectSearch }}" placeholder="Cari no order, nama mitra, atau layanan..." class="w-full pl-8 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:border-blue-500">
+            <div class="bg-white p-3.5 rounded-xl border border-slate-200/80 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <form method="GET" action="{{ route('officer.projects') }}" class="flex flex-wrap items-center gap-2.5 w-full md:w-auto">
+                    <div class="relative flex-1 md:w-64">
+                        <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" name="q" value="{{ $projectSearch }}" placeholder="Cari no order, nama mitra, layanan..." class="w-full pl-7 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none focus:border-blue-500">
                     </div>
 
-                    <select name="status" onchange="this.form.submit()" class="text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:bg-white focus:outline-none focus:border-blue-500 font-medium">
+                    <select name="status" onchange="this.form.submit()" class="text-xs bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 focus:bg-white focus:outline-none focus:border-blue-500 font-medium">
                         <option value="all" {{ $projectFilterDeadline === 'all' ? 'selected' : '' }}>Semua Status SLA</option>
                         <option value="critical" {{ $projectFilterDeadline === 'critical' ? 'selected' : '' }}>Mendekati Batas (&le; 3 Hari)</option>
                         <option value="overdue" {{ $projectFilterDeadline === 'overdue' ? 'selected' : '' }}>Lewat Tenggat (Overdue)</option>
@@ -106,7 +97,7 @@
                         <option value="completed" {{ $projectFilterDeadline === 'completed' ? 'selected' : '' }}>Selesai</option>
                     </select>
 
-                    <button type="submit" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition">
+                    <button type="submit" class="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-xs font-bold transition">
                         Cari &amp; Filter
                     </button>
 
@@ -123,33 +114,33 @@
             </div>
 
             <!-- Table Proyek -->
-            <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse">
                         <thead>
                             <tr class="border-b border-slate-100 bg-slate-50/75 text-slate-400 text-xs font-semibold uppercase tracking-wider">
-                                <th class="py-4 px-6">Nomor Projek &amp; Layanan</th>
-                                <th class="py-4 px-6">Mitra &amp; Perusahaan</th>
-                                <th class="py-4 px-6">Mulai &amp; Estimasi SLA</th>
-                                <th class="py-4 px-6">Batas Waktu &amp; Sisa Hari</th>
-                                <th class="py-4 px-6">Tahapan &amp; Kelengkapan</th>
-                                <th class="py-4 px-6 text-center">Aksi</th>
+                                <th class="py-2.5 px-4">Nomor Projek &amp; Layanan</th>
+                                <th class="py-2.5 px-4">Mitra &amp; Perusahaan</th>
+                                <th class="py-2.5 px-4">Mulai &amp; Estimasi SLA</th>
+                                <th class="py-2.5 px-4">Batas Waktu &amp; Sisa Hari</th>
+                                <th class="py-2.5 px-4">Tahapan &amp; Kelengkapan</th>
+                                <th class="py-2.5 px-4 text-center">Aksi</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100 text-sm">
                             @forelse($monitoredProjects as $proj)
                                 <tr class="hover:bg-slate-50/60 transition-colors">
-                                    <td class="py-4 px-6">
+                                    <td class="py-2.5 px-4">
                                         <span class="font-mono text-xs font-bold bg-slate-900 text-white px-2 py-0.5 rounded-lg">
                                             {{ $proj->order_number }}
                                         </span>
                                         <p class="font-bold text-corporate text-xs mt-1">{{ $proj->service_name }}</p>
                                     </td>
-                                    <td class="py-4 px-6">
+                                    <td class="py-2.5 px-4">
                                         <p class="font-bold text-corporate text-xs">{{ $proj->user?->name ?? 'Mitra' }}</p>
                                         <p class="text-[11px] text-slate-500">{{ $proj->user?->company_name ?? '-' }}</p>
                                     </td>
-                                    <td class="py-4 px-6">
+                                    <td class="py-2.5 px-4">
                                         <div class="text-xs">
                                             <span class="text-slate-400 text-[11px]">Mulai:</span>
                                             <strong class="text-corporate">{{ $proj->start_date->format('d/m/Y') }}</strong>
@@ -158,7 +149,7 @@
                                             SLA: {{ $proj->timeline_text }} ({{ $proj->estimated_days }} Hari)
                                         </div>
                                     </td>
-                                    <td class="py-4 px-6">
+                                    <td class="py-2.5 px-4">
                                         <div>
                                             <span class="text-xs font-bold text-corporate">
                                                 {{ $proj->deadline_date->format('d/m/Y') }}
@@ -170,15 +161,15 @@
                                             </span>
                                         </div>
                                     </td>
-                                    <td class="py-4 px-6">
+                                    <td class="py-2.5 px-4">
                                         <div class="flex items-center justify-between text-xs mb-1">
-                                            <span class="font-bold text-corporate">{{ $proj->current_stage ?? 'Pesanan Diterima' }}</span>
-                                            <span class="font-mono text-slate-500 font-bold">{{ $proj->progress_percentage ?? 15 }}%</span>
+                                            <span class="font-bold text-corporate text-xs">{{ $proj->current_stage ?? 'Pesanan Diterima' }}</span>
+                                            <span class="font-mono text-slate-500 font-bold text-xs">{{ $proj->progress_percentage ?? 15 }}%</span>
                                         </div>
-                                        <div class="w-36 h-2 bg-slate-100 rounded-full overflow-hidden mb-1.5">
+                                        <div class="w-32 h-1.5 bg-slate-100 rounded-full overflow-hidden mb-1">
                                             <div class="h-full bg-blue-600 rounded-full" style="width: {{ $proj->progress_percentage ?? 15 }}%"></div>
                                         </div>
-                                        <div class="text-[11px]">
+                                        <div class="text-[10px]">
                                             @if($proj->is_docs_complete)
                                                 <span class="text-blue-600 font-semibold flex items-center gap-1">
                                                     <i data-lucide="check" class="w-3 h-3"></i> Berkas Lengkap ({{ $proj->approved_docs_count }}/{{ max(1, $proj->mandatory_docs_total) }})
@@ -189,34 +180,30 @@
                                                 </span>
                                             @endif
                                         </div>
-                                        <div class="mt-2 flex items-center gap-1.5 flex-wrap">
-                                            <button type="button" onclick="openProjectTimelineModal('{{ $proj->id }}')" class="px-2.5 py-1 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-lg text-[11px] font-bold inline-flex items-center gap-1 transition border border-blue-200/60" title="Lihat Riwayat &amp; Linimasa Lengkap">
-                                                <i data-lucide="history" class="w-3.5 h-3.5"></i>
+                                        <div class="mt-1.5 flex items-center gap-1.5 flex-wrap">
+                                            <button type="button" onclick="openProjectTimelineModal('{{ $proj->id }}')" class="px-2 py-0.5 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-md text-[10px] font-bold inline-flex items-center gap-1 transition border border-blue-200/60" title="Lihat Riwayat &amp; Linimasa Lengkap">
+                                                <i data-lucide="history" class="w-3 h-3"></i>
                                                 <span>Linimasa</span>
                                             </button>
                                             @if($proj->serviceResult)
-                                                <a href="{{ route('officer.projects.results.show', $proj->id) }}" class="px-2 py-0.5 rounded-lg text-[10px] {{ $proj->serviceResult->statusBadge() }} inline-flex items-center gap-1 transition" title="Lihat / Kelola Hasil Layanan">
+                                                <a href="{{ route('officer.projects.results.show', $proj->id) }}" class="px-2 py-0.5 rounded-md text-[10px] {{ $proj->serviceResult->statusBadge() }} inline-flex items-center gap-1 transition" title="Lihat / Kelola Hasil Layanan">
                                                     <i data-lucide="{{ $proj->serviceResult->status === 'issued' ? 'award' : 'file-text' }}" class="w-3 h-3"></i>
                                                     <span>{{ $proj->serviceResult->statusLabel() }}</span>
                                                 </a>
                                             @endif
                                         </div>
                                     </td>
-                                    <td class="py-4 px-6 text-center">
+                                    <td class="py-2.5 px-4 text-center">
                                         @if(($proj->status ?? '') === 'cancelled' || ($proj->current_stage ?? '') === 'Pesanan Dibatalkan' || ($proj->current_stage ?? '') === 'Proyek Dibatalkan')
-                                            <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-rose-500 bg-rose-50 px-2.5 py-1 rounded-lg border border-rose-100">
+                                            <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-rose-500 bg-rose-50 px-2 py-0.5 rounded-lg border border-rose-100">
                                                 <i data-lucide="slash" class="w-3 h-3"></i> Proyek Dibatalkan
                                             </span>
                                         @else
-                                            <div class="flex items-center justify-center gap-2 flex-wrap">
-                                                <a href="{{ route('officer.projects.results.show', $proj->id) }}" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold inline-flex items-center gap-1.5 shadow-sm transition" title="Penerbitan &amp; Manajemen Hasil Layanan">
-                                                    <i data-lucide="award" class="w-3.5 h-3.5"></i>
-                                                    <span>Hasil Layanan</span>
+                                            <div class="flex items-center justify-center gap-1.5 flex-wrap">
+                                                <a href="{{ route('officer.projects.results.show', $proj->id) }}" class="px-2.5 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold inline-flex items-center gap-1 shadow-sm transition" title="Penerbitan &amp; Manajemen Hasil Layanan">
+                                                    <i data-lucide="award" class="w-3 h-3"></i>
+                                                    <span>Hasil</span>
                                                 </a>
-                                                <button type="button" onclick="openStageModal('{{ $proj->id }}', '{{ $proj->order_number }}', '{{ addslashes($proj->service_name) }}', '{{ $proj->current_stage }}')" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-bold inline-flex items-center gap-1 shadow-sm transition">
-                                                    <i data-lucide="git-commit" class="w-3.5 h-3.5 text-blue-400"></i>
-                                                    <span>Update Tahap</span>
-                                                </button>
                                             </div>
                                         @endif
                                     </td>

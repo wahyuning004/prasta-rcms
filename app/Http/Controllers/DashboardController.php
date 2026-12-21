@@ -24,6 +24,24 @@ class DashboardController extends Controller
     {
         $user = Auth::user();
 
+        if ($user->isKlien() && ! $user->isAccountApproved()) {
+            $isRejected = $user->isAccountRejected();
+            $userId = $user->id;
+            Auth::logout();
+            request()->session()->invalidate();
+            request()->session()->regenerateToken();
+
+            if ($isRejected) {
+                request()->session()->put('rejected_user_id', $userId);
+
+                return redirect()->route('verification.rejected');
+            }
+
+            request()->session()->put('pending_verification_user_id', $userId);
+
+            return redirect()->route('verification.pending');
+        }
+
         return redirect()->route($user->getDashboardRoute());
     }
 

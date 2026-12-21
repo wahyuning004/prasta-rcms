@@ -137,7 +137,7 @@
                     <div>
                         <div class="flex items-center justify-between mb-1">
                             <label for="loginPassword" class="text-[11px] sm:text-xs font-bold text-slate-700">Password <span class="text-rose-500">*</span></label>
-                            <a href="#" onclick="alert('Silakan hubungi WhatsApp Support untuk bantuan reset kata sandi.'); return false;" class="text-[10px] sm:text-[11px] text-sky-600 font-semibold hover:underline">Lupa Password?</a>
+                            <a href="{{ route('password.forgot') }}" class="text-[10px] sm:text-[11px] text-sky-600 font-semibold hover:underline">Lupa Password?</a>
                         </div>
                         <div class="relative rounded-lg shadow-xs">
                             <div class="absolute inset-y-0 left-0 pl-2.5 sm:pl-3 flex items-center pointer-events-none">
@@ -197,6 +197,8 @@
                 <form class="space-y-2 sm:space-y-2.5" action="{{ route('register.post') }}" method="POST" id="registerForm">
                     @csrf
                     <input type="hidden" name="is_register" value="1">
+                    <input type="hidden" name="device_fingerprint" id="regDeviceFingerprint" value="">
+                    <input type="hidden" name="device_name" id="regDeviceName" value="">
 
                     <!-- Grid Baris 1: Nama PIC & Perusahaan -->
                     <div class="grid grid-cols-2 gap-2">
@@ -248,7 +250,7 @@
                                 class="input-compact block w-full px-2.5 py-1.5 text-xs border rounded-lg bg-slate-50 border-slate-200 focus:outline-none focus:border-sky-500 focus:bg-white @if($isRegisterTab && $errors->has('email')) border-rose-400 bg-rose-50 @endif"
                             >
                             @if($isRegisterTab && $errors->has('email'))
-                                <p class="text-[9px] text-rose-500 mt-0.5 font-medium truncate">{{ $errors->first('email') }}</p>
+                                <p class="text-[9px] text-rose-500 mt-0.5 font-medium leading-tight">{{ $errors->first('email') }}</p>
                             @endif
                         </div>
                         <div>
@@ -263,7 +265,7 @@
                                 class="input-compact block w-full px-2.5 py-1.5 text-xs border rounded-lg bg-slate-50 border-slate-200 focus:outline-none focus:border-sky-500 focus:bg-white @if($isRegisterTab && $errors->has('phone')) border-rose-400 bg-rose-50 @endif"
                             >
                             @if($isRegisterTab && $errors->has('phone'))
-                                <p class="text-[9px] text-rose-500 mt-0.5 font-medium truncate">{{ $errors->first('phone') }}</p>
+                                <p class="text-[9px] text-rose-500 mt-0.5 font-medium leading-tight">{{ $errors->first('phone') }}</p>
                             @endif
                         </div>
                     </div>
@@ -279,11 +281,14 @@
                                     type="password" 
                                     required 
                                     placeholder="Min. 8 kar" 
-                                    class="input-compact block w-full px-2.5 py-1.5 text-xs border rounded-lg bg-slate-50 border-slate-200 focus:outline-none focus:border-sky-500 focus:bg-white @error('password') border-rose-400 bg-rose-50 @enderror"
+                                    class="input-compact block w-full pl-2.5 pr-8 py-1.5 text-xs border rounded-lg bg-slate-50 border-slate-200 focus:outline-none focus:border-sky-500 focus:bg-white @error('password') border-rose-400 bg-rose-50 @enderror"
                                 >
+                                <button type="button" onclick="togglePasswordVisibility('regPassword', 'eyeIconRegPassword')" aria-label="Tampilkan atau sembunyikan password" class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 hover:text-slate-700">
+                                    <i data-lucide="eye" id="eyeIconRegPassword" class="h-3.5 w-3.5"></i>
+                                </button>
                             </div>
                             @error('password')
-                                <p class="text-[9px] text-rose-500 mt-0.5 font-medium truncate">{{ $message }}</p>
+                                <p class="text-[9px] text-rose-500 mt-0.5 font-medium leading-tight">{{ $message }}</p>
                             @enderror
                         </div>
                         <div>
@@ -295,8 +300,11 @@
                                     type="password" 
                                     required 
                                     placeholder="Ulangi pass" 
-                                    class="input-compact block w-full px-2.5 py-1.5 text-xs border rounded-lg bg-slate-50 border-slate-200 focus:outline-none focus:border-sky-500 focus:bg-white"
+                                    class="input-compact block w-full pl-2.5 pr-8 py-1.5 text-xs border rounded-lg bg-slate-50 border-slate-200 focus:outline-none focus:border-sky-500 focus:bg-white"
                                 >
+                                <button type="button" onclick="togglePasswordVisibility('regConfirm', 'eyeIconRegConfirm')" aria-label="Tampilkan atau sembunyikan konfirmasi password" class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 hover:text-slate-700">
+                                    <i data-lucide="eye" id="eyeIconRegConfirm" class="h-3.5 w-3.5"></i>
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -387,6 +395,60 @@
             icon.setAttribute('data-lucide', isPass ? 'eye-off' : 'eye');
             lucide.createIcons();
         }
+
+        // Deteksi identitas perangkat (misal: itel P55 5G) secara ringan tanpa mengubah tampilan
+        (async function initDeviceFingerprint() {
+            const fpInput = document.getElementById('regDeviceFingerprint');
+            const nameInput = document.getElementById('regDeviceName');
+            if (!fpInput || !nameInput) return;
+
+            let model = '';
+            try {
+                if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
+                    const hints = await navigator.userAgentData.getHighEntropyValues(['model', 'platform', 'platformVersion']);
+                    if (hints && hints.model) {
+                        model = String(hints.model).trim();
+                    }
+                }
+            } catch (e) {}
+
+            if (!model) {
+                const match = navigator.userAgent.match(/Android\s+[\d\.]+;\s*([^;\)]+?)(?:\s+Build\/|\))/i);
+                if (match && match[1] && match[1].trim().toLowerCase() !== 'k') {
+                    model = match[1].trim();
+                }
+            }
+            nameInput.value = model;
+
+            const rawSignals = [
+                model || 'unknown-model',
+                navigator.userAgent || '',
+                navigator.platform || '',
+                screen.width + 'x' + screen.height + 'x' + screen.colorDepth,
+                (Intl.DateTimeFormat().resolvedOptions().timeZone || ''),
+                navigator.language || '',
+                String(navigator.hardwareConcurrency || ''),
+                String(navigator.deviceMemory || '')
+            ].join('|');
+
+            try {
+                if (window.crypto && window.crypto.subtle) {
+                    const encoded = new TextEncoder().encode(rawSignals);
+                    const hashBuffer = await window.crypto.subtle.digest('SHA-256', encoded);
+                    const hashArray = Array.from(new Uint8Array(hashBuffer));
+                    fpInput.value = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+                    return;
+                }
+            } catch (e) {}
+
+            // Fallback hash sederhana jika Web Crypto tidak tersedia (HTTP non-localhost)
+            let h = 0;
+            for (let i = 0; i < rawSignals.length; i++) {
+                h = ((h << 5) - h) + rawSignals.charCodeAt(i);
+                h |= 0;
+            }
+            fpInput.value = 'fb_' + Math.abs(h).toString(16) + '_' + rawSignals.length;
+        })();
     </script>
 </body>
 </html>

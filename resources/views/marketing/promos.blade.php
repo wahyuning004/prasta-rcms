@@ -22,29 +22,29 @@
         .sidebar-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased selection:bg-indigo-600 selection:text-white flex h-screen overflow-hidden">
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-indigo-600 selection:text-white min-h-screen flex flex-col lg:flex-row overflow-x-hidden">
 
     @include('marketing.partials.sidebar')
 
-    <main class="flex-1 flex flex-col h-screen overflow-hidden bg-slate-50/60">
+    <main class="flex-1 min-w-0 min-h-screen flex flex-col bg-slate-50/60">
 
         <!-- Header -->
-        <header class="h-20 bg-white border-b border-slate-200 flex items-center justify-between px-8 shrink-0 relative z-10">
+        <header class="h-16 lg:h-18 bg-white border-b border-slate-200 flex items-center justify-between px-4 sm:px-6 shrink-0 sticky top-0 z-20">
             <div>
                 <div class="flex items-center gap-2">
-                    <h2 class="text-xl font-bold text-corporate">Kupon &amp; Kuota Promo</h2>
-                    <span class="bg-indigo-100 text-indigo-800 text-[11px] font-bold px-2.5 py-0.5 rounded-full">Sistem IZINYOU</span>
+                    <h2 class="text-lg font-bold text-corporate">Kupon &amp; Kuota Promo</h2>
+                    <span class="bg-indigo-100 text-indigo-800 text-[11px] font-bold px-2 py-0.5 rounded-full">Sistem IZINYOU</span>
                 </div>
                 <p class="text-xs text-slate-500 mt-0.5">Kelola penerbitan kupon diskon, batas kuota penggunaan, masa berlaku, dan status aktif voucher.</p>
             </div>
 
-            <div class="flex items-center gap-3">
-                <a href="{{ route('marketing.dashboard') }}" class="px-4 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all">
-                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            <div class="flex items-center gap-2.5">
+                <a href="{{ route('marketing.dashboard') }}" class="px-3.5 py-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all">
+                    <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
                     <span>Ringkasan</span>
                 </a>
-                <button type="button" onclick="document.getElementById('addPromoModal').classList.remove('hidden')" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all">
-                    <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                <button type="button" onclick="document.getElementById('addPromoModal').classList.remove('hidden')" class="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all">
+                    <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
                     <span>Terbitkan Kupon Baru</span>
                 </button>
             </div>
@@ -52,35 +52,35 @@
 
         @include('marketing.partials.alerts')
 
-        <!-- Scrollable Content -->
-        <div class="flex-1 overflow-y-auto p-8 pt-4 space-y-6" id="promos">
+        <!-- Content Area -->
+        <div class="flex-1 p-4 sm:p-6 pt-3 space-y-4" id="promos">
 
             <!-- Ringkasan Status Kupon -->
-            <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
-                <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+            <div class="grid grid-cols-2 md:grid-cols-5 gap-3.5">
+                <div class="bg-white rounded-xl p-3.5 border border-slate-200/80 shadow-sm">
                     <p class="text-[11px] font-bold text-slate-400 uppercase">Total Kupon</p>
-                    <p class="text-2xl font-extrabold text-corporate mt-1">{{ $stats['totalPromos'] }}</p>
+                    <p class="text-xl font-extrabold text-corporate mt-0.5">{{ $stats['totalPromos'] }}</p>
                 </div>
-                <div class="bg-white rounded-2xl p-4 border border-emerald-200/80 shadow-sm">
+                <div class="bg-white rounded-xl p-3.5 border border-emerald-200/80 shadow-sm">
                     <p class="text-[11px] font-bold text-emerald-600 uppercase">Aktif</p>
-                    <p class="text-2xl font-extrabold text-emerald-700 mt-1">{{ $stats['activePromos'] }}</p>
+                    <p class="text-xl font-extrabold text-emerald-700 mt-0.5">{{ $stats['activePromos'] }}</p>
                 </div>
-                <div class="bg-white rounded-2xl p-4 border border-amber-200/80 shadow-sm">
+                <div class="bg-white rounded-xl p-3.5 border border-amber-200/80 shadow-sm">
                     <p class="text-[11px] font-bold text-amber-600 uppercase">Kedaluwarsa</p>
-                    <p class="text-2xl font-extrabold text-amber-700 mt-1">{{ $stats['expiredPromos'] }}</p>
+                    <p class="text-xl font-extrabold text-amber-700 mt-0.5">{{ $stats['expiredPromos'] }}</p>
                 </div>
-                <div class="bg-white rounded-2xl p-4 border border-rose-200/80 shadow-sm">
+                <div class="bg-white rounded-xl p-3.5 border border-rose-200/80 shadow-sm">
                     <p class="text-[11px] font-bold text-rose-600 uppercase">Kuota Habis</p>
-                    <p class="text-2xl font-extrabold text-rose-700 mt-1">{{ $stats['exhaustedPromos'] }}</p>
+                    <p class="text-xl font-extrabold text-rose-700 mt-0.5">{{ $stats['exhaustedPromos'] }}</p>
                 </div>
-                <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+                <div class="bg-white rounded-xl p-3.5 border border-slate-200/80 shadow-sm">
                     <p class="text-[11px] font-bold text-slate-500 uppercase">Non-Aktif</p>
-                    <p class="text-2xl font-extrabold text-slate-700 mt-1">{{ $stats['inactivePromos'] }}</p>
+                    <p class="text-xl font-extrabold text-slate-700 mt-0.5">{{ $stats['inactivePromos'] }}</p>
                 </div>
             </div>
 
             <!-- Promo Cards Grid -->
-            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                 @forelse ($promos as $promo)
                     @php
                         $isExpired = $promo->isExpired();
@@ -90,33 +90,33 @@
                         $discountValue = $isPercentage ? (float) $promo->discount_percentage : (float) $promo->discount_amount;
                         $isFilteredPromo = ($historyFilters['promo_code'] ?? '') === strtoupper((string) $promo->code);
                     @endphp
-                    <div class="bg-white rounded-3xl p-6 border shadow-sm flex flex-col justify-between transition-all {{ $isFilteredPromo ? 'border-indigo-500 ring-2 ring-indigo-100' : 'border-slate-200/80' }}">
+                    <div class="bg-white rounded-2xl p-4.5 sm:p-5 border shadow-sm flex flex-col justify-between transition-all {{ $isFilteredPromo ? 'border-indigo-500 ring-2 ring-indigo-100' : 'border-slate-200/80' }}">
                         <div>
-                            <div class="flex items-start justify-between gap-3 mb-4">
+                            <div class="flex items-start justify-between gap-3 mb-3">
                                 <div>
-                                    <span class="inline-block font-mono text-sm font-extrabold tracking-wide px-3 py-1 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200/80">
+                                    <span class="inline-block font-mono text-xs font-extrabold tracking-wide px-2.5 py-0.5 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200/80">
                                         {{ $promo->code }}
                                     </span>
-                                    <h3 class="text-sm font-bold text-corporate mt-2">{{ $promo->title ?: 'Voucher Promo '.$promo->code }}</h3>
+                                    <h3 class="text-sm font-bold text-corporate mt-1.5">{{ $promo->title ?: 'Voucher Promo '.$promo->code }}</h3>
                                 </div>
 
                                 @if($isExpired)
-                                    <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 shrink-0">Kedaluwarsa</span>
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 shrink-0">Kedaluwarsa</span>
                                 @elseif(!$promo->is_active)
-                                    <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-200 text-slate-700 shrink-0">Non-Aktif</span>
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-700 shrink-0">Non-Aktif</span>
                                 @elseif($isExhausted)
-                                    <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800 shrink-0">Kuota Habis</span>
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800 shrink-0">Kuota Habis</span>
                                 @else
-                                    <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 shrink-0">Aktif</span>
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 shrink-0">Aktif</span>
                                 @endif
                             </div>
 
-                            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-2 text-xs mb-4">
+                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1.5 text-xs mb-3">
                                 <div class="flex items-center justify-between">
                                     <span class="text-slate-500">Nilai Potongan</span>
-                                    <strong class="text-corporate text-sm">
+                                    <strong class="text-corporate text-xs font-bold">
                                         @if($isPercentage)
-                                            Diskon {{ rtrim(rtrim(number_format($discountValue, 2, ',', '.'), '0'), ',') }}%
+                                             Diskon {{ rtrim(rtrim(number_format($discountValue, 2, ',', '.'), '0'), ',') }}%
                                         @else
                                             Rp {{ number_format($discountValue, 0, ',', '.') }}
                                         @endif
@@ -134,24 +134,24 @@
                                 </div>
                             </div>
 
-                            <div class="mb-4">
-                                <div class="flex items-center justify-between text-xs mb-1.5">
+                            <div class="mb-3">
+                                <div class="flex items-center justify-between text-xs mb-1">
                                     <span class="text-slate-500 font-medium">Digunakan: <strong class="text-corporate">{{ $promo->used_count }} / {{ $promo->quota }}</strong></span>
                                     <span class="font-bold text-indigo-700">{{ $usagePct }}%</span>
                                 </div>
-                                <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                                <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
                                     <div class="h-full rounded-full {{ $isExhausted ? 'bg-rose-500' : 'bg-indigo-600' }}" style="width: {{ $usagePct }}%;"></div>
                                 </div>
 
                                 <a href="{{ route('marketing.promos.index', ['promo_code' => $promo->code]) }}#riwayat-penggunaan"
-                                   class="mt-3 w-full px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-between transition-all {{ $isFilteredPromo ? 'bg-indigo-600 text-white shadow-sm' : 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700' }}">
+                                   class="mt-2.5 w-full px-3 py-1.5 rounded-xl text-xs font-bold flex items-center justify-between transition-all {{ $isFilteredPromo ? 'bg-indigo-600 text-white shadow-sm' : 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700' }}">
                                     <span>Lihat Riwayat Penggunaan</span>
                                     <span>&rarr;</span>
                                 </a>
                             </div>
                         </div>
 
-                        <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center gap-2">
+                        <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center gap-1.5">
                             <button type="button"
                                     data-id="{{ $promo->id }}"
                                     data-code="{{ $promo->code }}"

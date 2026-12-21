@@ -25,15 +25,15 @@
         html { scroll-behavior: smooth; }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased selection:bg-sky-500 selection:text-white flex h-screen overflow-hidden">
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-sky-500 selection:text-white min-h-screen flex flex-col lg:flex-row overflow-x-hidden">
 
     <!-- Sidebar -->
     @include('admin.partials.sidebar')
 
     <!-- Main Content -->
-    <main class="flex-1 flex flex-col h-screen overflow-hidden bg-slate-50/50">
+    <main class="flex-1 min-w-0 min-h-screen flex flex-col bg-slate-50/50">
         <!-- Top Header -->
-        <header class="min-h-16 lg:h-20 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between px-4 sm:px-8 py-3 lg:py-0 shrink-0 relative z-10 gap-3">
+        <header class="min-h-16 lg:h-20 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between px-4 sm:px-8 py-3 lg:py-0 shrink-0 sticky top-0 z-20 gap-3">
             <div class="flex items-center gap-3">
                 <button type="button" onclick="toggleAdminSidebar()" class="lg:hidden p-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 shrink-0">
                     <i data-lucide="menu" class="w-5 h-5"></i>
@@ -179,7 +179,7 @@
         </header>
 
         <!-- Scrollable Content -->
-        <div class="flex-1 overflow-y-auto p-4 sm:p-8 sidebar-scroll">
+        <div class="flex-1 p-4 sm:p-8">
             <div class="max-w-7xl mx-auto space-y-6 sm:space-y-8">
 
                 <!-- Alert Hasil Pencarian (Jika Pencarian Aktif) -->
@@ -256,74 +256,70 @@
                 @endif
                 
                 <!-- 1. Statistik Ringkasan (Cards) -->
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
                     <!-- Card 1: Pengajuan & Projek -->
-                    <a href="#pesanan" class="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm relative overflow-hidden group hover:border-sky-300 transition-all block">
-                        <div class="absolute right-0 top-0 w-24 h-24 bg-sky-50 rounded-bl-full -mr-4 -mt-4 opacity-50 group-hover:scale-110 transition-transform"></div>
-                        <div class="flex justify-between items-start mb-4">
+                    <a href="#pesanan" class="bg-white rounded-2xl p-4 sm:p-4.5 border border-slate-100 shadow-sm relative overflow-hidden group hover:border-sky-300 transition-all block">
+                        <div class="flex justify-between items-start mb-2">
                             <div>
-                                <p class="text-sm font-semibold text-slate-500 mb-1">Pengajuan &amp; Projek</p>
-                                <h3 class="text-3xl font-extrabold text-corporate">{{ $stats['totalOrders'] }}</h3>
+                                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">Pengajuan &amp; Projek</p>
+                                <h3 class="text-2xl sm:text-3xl font-extrabold text-corporate">{{ $stats['totalOrders'] }}</h3>
                             </div>
-                            <div class="w-12 h-12 bg-sky-100 text-sky-600 rounded-xl flex items-center justify-center">
-                                <i data-lucide="activity" class="w-6 h-6"></i>
+                            <div class="w-9 h-9 sm:w-10 sm:h-10 bg-sky-100 text-sky-600 rounded-xl flex items-center justify-center shrink-0">
+                                <i data-lucide="activity" class="w-5 h-5"></i>
                             </div>
                         </div>
-                        <div class="flex items-center gap-1.5 text-xs">
+                        <div class="flex items-center gap-1.5 text-xs pt-1.5 border-t border-slate-50">
                             <span class="text-sky-600 font-medium flex items-center"><i data-lucide="trending-up" class="w-3 h-3 mr-1"></i> {{ $stats['activeOrders'] }} Aktif</span>
                             <span class="text-slate-400">&bull; {{ $stats['completedOrders'] }} Selesai</span>
                         </div>
                     </a>
                     
                     <!-- Card 2: Klien Terdaftar -->
-                    <a href="#klien" class="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm relative overflow-hidden group hover:border-blue-300 transition-all block">
-                        <div class="absolute right-0 top-0 w-24 h-24 bg-blue-50 rounded-bl-full -mr-4 -mt-4 opacity-50 group-hover:scale-110 transition-transform"></div>
-                        <div class="flex justify-between items-start mb-4">
+                    <a href="#klien" class="bg-white rounded-2xl p-4 sm:p-4.5 border border-slate-100 shadow-sm relative overflow-hidden group hover:border-blue-300 transition-all block">
+                        <div class="flex justify-between items-start mb-2">
                             <div>
-                                <p class="text-sm font-semibold text-slate-500 mb-1">Klien Terdaftar</p>
-                                <h3 class="text-3xl font-extrabold text-corporate">{{ $stats['totalClients'] }}</h3>
+                                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">Klien Terdaftar</p>
+                                <h3 class="text-2xl sm:text-3xl font-extrabold text-corporate">{{ $stats['totalClients'] }}</h3>
                             </div>
-                            <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-xl flex items-center justify-center">
-                                <i data-lucide="users-2" class="w-6 h-6"></i>
+                            <div class="w-9 h-9 sm:w-10 sm:h-10 bg-blue-100 text-blue-600 rounded-xl flex items-center justify-center shrink-0">
+                                <i data-lucide="users-2" class="w-5 h-5"></i>
                             </div>
                         </div>
-                        <div class="flex items-center gap-1.5 text-xs">
+                        <div class="flex items-center gap-1.5 text-xs pt-1.5 border-t border-slate-50">
                             <span class="text-blue-600 font-medium flex items-center"><i data-lucide="building-2" class="w-3 h-3 mr-1"></i> {{ $stats['verifiedClients'] }} Terverifikasi</span>
                             <span class="text-slate-400">({{ $stats['companyClients'] }} Perusahaan)</span>
                         </div>
                     </a>
                     
                     <!-- Card 3: Menunggu Review -->
-                    <a href="#dokumen" class="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm relative overflow-hidden group hover:border-amber-300 transition-all block">
-                        <div class="absolute right-0 top-0 w-24 h-24 bg-amber-50 rounded-bl-full -mr-4 -mt-4 opacity-50 group-hover:scale-110 transition-transform"></div>
-                        <div class="flex justify-between items-start mb-4">
+                    <a href="#dokumen" class="bg-white rounded-2xl p-4 sm:p-4.5 border border-slate-100 shadow-sm relative overflow-hidden group hover:border-amber-300 transition-all block">
+                        <div class="flex justify-between items-start mb-2">
                             <div>
-                                <p class="text-sm font-semibold text-slate-500 mb-1">Menunggu Review</p>
-                                <h3 class="text-3xl font-extrabold text-corporate">{{ $stats['totalPendingReview'] }}</h3>
+                                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">Menunggu Review</p>
+                                <h3 class="text-2xl sm:text-3xl font-extrabold text-corporate">{{ $stats['totalPendingReview'] }}</h3>
                             </div>
-                            <div class="w-12 h-12 bg-amber-100 text-amber-600 rounded-xl flex items-center justify-center">
-                                <i data-lucide="clock" class="w-6 h-6"></i>
+                            <div class="w-9 h-9 sm:w-10 sm:h-10 bg-amber-100 text-amber-600 rounded-xl flex items-center justify-center shrink-0">
+                                <i data-lucide="clock" class="w-5 h-5"></i>
                             </div>
                         </div>
-                        <div class="flex items-center gap-1.5 text-xs">
+                        <div class="flex items-center gap-1.5 text-xs pt-1.5 border-t border-slate-50">
                             <span class="text-amber-600 font-medium">{{ $stats['pendingDocs'] }} Dokumen</span>
                             <span class="text-slate-400">&bull; {{ $stats['pendingConsultations'] }} Konsultasi</span>
                         </div>
                     </a>
                     
                     <!-- Card 4: Estimasi Nilai Projek -->
-                    <a href="#transaksi" class="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm relative overflow-hidden group hover:border-purple-300 transition-all block">
-                        <div class="absolute right-0 top-0 w-24 h-24 bg-purple-50 rounded-bl-full -mr-4 -mt-4 opacity-50 group-hover:scale-110 transition-transform"></div>
-                        <div class="flex justify-between items-start mb-4">
+                    <a href="#transaksi" class="bg-white rounded-2xl p-4 sm:p-4.5 border border-slate-100 shadow-sm relative overflow-hidden group hover:border-purple-300 transition-all block">
+                        <div class="flex justify-between items-start mb-2">
                             <div>
-                                <p class="text-sm font-semibold text-slate-500 mb-1">Estimasi Nilai Projek</p>
+                                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-0.5">Estimasi Nilai Projek</p>
                                 <h3 class="text-xl font-extrabold text-corporate">Rp {{ number_format($stats['totalProjectValue'], 0, ',', '.') }}</h3>
                             </div>
-                            <div class="w-12 h-12 bg-purple-100 text-purple-600 rounded-xl flex items-center justify-center">
-                                <i data-lucide="wallet" class="w-6 h-6"></i>
+                            <div class="w-9 h-9 sm:w-10 sm:h-10 bg-purple-100 text-purple-600 rounded-xl flex items-center justify-center shrink-0">
+                                <i data-lucide="wallet" class="w-5 h-5"></i>
                             </div>
                         </div>
-                        <div class="flex items-center gap-1.5 text-xs">
+                        <div class="flex items-center gap-1.5 text-xs pt-1.5 border-t border-slate-50">
                             <span class="text-emerald-600 font-medium flex items-center"><i data-lucide="check-circle" class="w-3 h-3 mr-1"></i> Rp {{ number_format($stats['completedProjectValue'], 0, ',', '.') }} Selesai</span>
                             <span class="text-slate-400">&bull; Rp {{ number_format($stats['activeProjectValue'], 0, ',', '.') }} Proses</span>
                         </div>

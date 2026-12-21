@@ -342,6 +342,10 @@ class MarketingController extends Controller
             'status' => $validated['status'],
         ]);
 
+        if ($validated['status'] === 'responded' && $consultation->user_id) {
+            app(\App\Services\NotificationService::class)->notifyConsultationReplied($consultation);
+        }
+
         $msg = $validated['status'] === 'responded'
             ? 'Tanggapan berhasil disimpan dan status diperbarui menjadi Sudah Dijawab.'
             : 'Status pertanyaan berhasil diperbarui menjadi Menunggu / Diproses.';

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\ClientDocument;
+use App\Models\FreeConsultation;
 use App\Models\Notification;
 use App\Models\Order;
 use App\Models\Payment;
@@ -484,6 +485,52 @@ class NotificationService
             $order->id,
             'sparkles',
             'corporate'
+        );
+    }
+
+    /**
+     * 8. Pelanggan mengubah kata sandi -> Notifikasi ke Petugas Dokumen & Officer.
+     */
+    public function notifyClientPasswordChanged(User $client, string $source = 'halaman profil'): Collection
+    {
+        $company = $client->company_name ?: 'Perusahaan belum diisi';
+        $time = now()->timezone('Asia/Jakarta')->format('d M Y, H:i');
+
+        return $this->sendToRoles(
+            ['officer', 'petugas'],
+            'client_password_changed',
+            'Perubahan Kata Sandi Pelanggan',
+            "Pelanggan {$client->name} ({$company}) telah memperbarui kata sandi akunnya melalui {$source} pada {$time} WIB.",
+            route('officer.clients.verifications', ['q' => $client->phone ?: $client->email]),
+            'user',
+            $client->id,
+            'key-round',
+            'amber'
+        );
+    }
+
+    /**
+     * 9. Pertanyaan konsultasi klien di web dijawab petugas -> Notifikasi ke Klien beserta link jawaban.
+     */
+    public function notifyConsultationReplied(FreeConsultation $consultation): ?Notification
+    {
+        if (! $consultation->user_id) {
+            return null;
+        }
+
+        $subject = trim((string) ($consultation->subject ?: 'Pertanyaan Konsultasi'));
+        $answerUrl = route('klien.consultations.index').'#konsultasi-'.$consultation->id;
+
+        return $this->sendToUser(
+            (int) $consultation->user_id,
+            'consultation_replied',
+            'Pertanyaan Anda Sudah Dijawab',
+            "Pertanyaan \"{$subject}\" telah dijawab oleh petugas kami. Klik notifikasi ini untuk melihat jawabannya.",
+            $answerUrl,
+            'free_consultation',
+            $consultation->id,
+            'message-square-text',
+            'sky'
         );
     }
 }

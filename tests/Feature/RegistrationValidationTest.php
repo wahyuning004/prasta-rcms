@@ -109,12 +109,14 @@ class RegistrationValidationTest extends TestCase
         ]);
 
         $response->assertSessionHasNoErrors();
-        $response->assertRedirect(route('otp.verify'));
+        $response->assertRedirect(route('verification.pending'));
 
         $this->assertDatabaseHas('users', [
             'email' => 'testing.budi@suksesabadi.co.id',
             'phone' => '089876543210',
             'role'  => 'klien',
+            'account_status' => 'pending_verification',
+            'is_staff_verified' => false,
         ]);
     }
 

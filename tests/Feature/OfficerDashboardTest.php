@@ -426,11 +426,13 @@ class OfficerDashboardTest extends TestCase
             ->assertSee('Pemeriksaan Administratif &amp; Audit Keaslian Dokumen', false)
             ->assertSee('Surat Keputusan Kemenkes')
             ->assertSee('ORD-202611-OFF05')
-            ->assertSee('Modul Deteksi Keaslian &amp; Integritas Berkas', false)
-            ->assertSee('Integritas TTD &amp; Cap Instansi', false)
-            ->assertSee('Validasi Metadata &amp; Keaslian', false)
-            ->assertSee('Pemeriksaan Administratif:', false)
-            ->assertSee('Keputusan Verifikasi Petugas', false);
+            ->assertSee('Pemeriksaan Dokumen Pelanggan', false)
+            ->assertSee('Sesuai', false)
+            ->assertSee('Perlu Revisi', false)
+            ->assertSee('Keputusan Verifikasi Petugas', false)
+            ->assertDontSee('Modul Deteksi Keaslian')
+            ->assertDontSee('Skor Integritas')
+            ->assertDontSee('SHA-256');
     }
 
     public function test_officer_can_fetch_document_audit_json(): void

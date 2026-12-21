@@ -8,6 +8,7 @@ use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Client\DocumentController as ClientDocumentController;
 use App\Http\Controllers\Client\OrderController as ClientOrderController;
 use App\Http\Controllers\Client\ProfileController as ClientProfileController;
+use App\Http\Controllers\Client\ProjectController as ClientProjectController;
 use App\Http\Controllers\Client\ReviewController as ClientReviewController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Finance\FinanceController;
@@ -43,6 +44,13 @@ Route::middleware('guest')->group(function () {
     Route::get('/verify-email', function () {
         return redirect()->route('otp.verify');
     })->name('verify.email');
+    Route::get('/menunggu-verifikasi', [AuthController::class, 'showPendingVerification'])->name('verification.pending');
+    Route::get('/pendaftaran-ditolak', [AuthController::class, 'showRejectedVerification'])->name('verification.rejected');
+    Route::post('/pendaftaran-ditolak/ajukan-ulang', [AuthController::class, 'resubmitVerification'])->name('verification.resubmit');
+    Route::get('/lupa-password', [AuthController::class, 'showForgotPassword'])->name('password.forgot');
+    Route::post('/lupa-password', [AuthController::class, 'submitForgotPassword'])->name('password.forgot.post');
+    Route::get('/reset-password/{token}', [AuthController::class, 'showResetPassword'])->name('password.reset.form');
+    Route::post('/reset-password/{token}', [AuthController::class, 'submitResetPassword'])->name('password.reset.post');
 });
 
 // Logout: hanya bisa diakses saat sudah login
@@ -107,7 +115,12 @@ Route::middleware('auth')->group(function () {
     // B. LEGAL: Verifikasi dokumen, generate BAK, simpan checksheet regulasi, update tracking
     Route::middleware('role:legal,konsultan,admin')->prefix('legal')->name('legal.')->group(function () {
         Route::get('/dashboard', [LegalController::class, 'dashboard'])->name('dashboard');
+        Route::get('/berkas', [LegalController::class, 'documents'])->name('documents');
+        Route::get('/progres', [LegalController::class, 'tracking'])->name('tracking');
+        Route::get('/checksheet', [LegalController::class, 'checksheet'])->name('checksheet');
+        Route::get('/bak', [LegalController::class, 'bak'])->name('bak');
         Route::post('/document/{id}/verify', [LegalController::class, 'verifyDocument'])->name('document.verify');
+        Route::get('/document/{id}/lihat', [LegalController::class, 'previewDocument'])->name('document.preview');
         Route::get('/document/{id}/bak', [LegalController::class, 'generateBak'])->name('document.bak');
         Route::post('/checksheet/save', [LegalController::class, 'saveChecksheet'])->name('checksheet.save');
         Route::post('/tracking/update', [LegalController::class, 'updateTracking'])->name('tracking.update');
@@ -195,6 +208,14 @@ Route::middleware('auth')->group(function () {
         Route::get('/projek/{id}/linimasa', [OfficerController::class, 'projectTimelineJson'])->name('projects.timeline');
         Route::post('/projek/{id}/tahap', [OfficerController::class, 'updateProjectStage'])->name('projects.update-stage');
 
+        // Verifikasi Pendaftaran Akun Klien Baru & Permintaan Lupa Password (WA)
+        Route::get('/verifikasi-klien', [OfficerController::class, 'clientVerifications'])->name('clients.verifications');
+        Route::post('/verifikasi-klien/{id}/setujui', [OfficerController::class, 'approveClientAccount'])->name('clients.approve');
+        Route::post('/verifikasi-klien/{id}/tolak', [OfficerController::class, 'rejectClientAccount'])->name('clients.reject');
+        Route::get('/lupa-password', [OfficerController::class, 'passwordResetRequests'])->name('password-resets.index');
+        Route::post('/lupa-password/{id}/kirim-link', [OfficerController::class, 'sendPasswordResetLink'])->name('password-resets.send');
+        Route::post('/lupa-password/{id}/tolak', [OfficerController::class, 'rejectPasswordResetRequest'])->name('password-resets.reject');
+
         // Manajemen Profil & Keamanan Akun Staf Officer
         Route::get('/profil', [OfficerController::class, 'profile'])->name('profile.edit');
         Route::put('/profil', [OfficerController::class, 'updateProfile'])->name('profile.update');
@@ -242,7 +263,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/order/checkout', [ClientOrderController::class, 'storeCheckout'])->name('order.checkout');
         Route::get('/pesanan/{orderNumber}/konfirmasi', [ClientOrderController::class, 'confirmation'])->name('orders.confirmation');
 
-        // Fitur I, J, K, L: Pesanan, Invoice, Pembayaran, Dokumen & Versioning, Tracking, Rating & Ulasan
+        // Fitur I, J, K, L: Pesanan, Invoice, Pembayaran
         Route::get('/pesanan', [ClientOrderController::class, 'index'])->name('orders.index');
         Route::get('/pesanan/{order}', [ClientOrderController::class, 'show'])->name('orders.show');
         Route::post('/pesanan/{order}/batal', [ClientOrderController::class, 'cancel'])->name('orders.cancel');
@@ -252,5 +273,13 @@ Route::middleware('auth')->group(function () {
         Route::post('/pesanan/{order}/dokumen', [ClientDocumentController::class, 'upload'])->name('orders.documents.upload');
         Route::get('/pesanan/{order}/hasil/{result}/unduh', [ClientOrderController::class, 'downloadServiceResult'])->name('orders.results.download');
         Route::post('/pesanan/{order}/ulasan', [ClientReviewController::class, 'store'])->name('orders.review.store');
+
+        // Proyek & Dokumen: Pengelolaan Proyek, Linimasa Tahap 1-6, Dokumen & Riwayat Pembaruan
+        Route::get('/proyek', [ClientProjectController::class, 'index'])->name('projects.index');
+        Route::get('/proyek/{order}', [ClientProjectController::class, 'show'])->name('projects.show');
+        Route::get('/proyek/{order}/riwayat', [ClientProjectController::class, 'timeline'])->name('projects.timeline');
+        Route::get('/proyek/{order}/dokumen', [ClientProjectController::class, 'documents'])->name('projects.documents');
+        Route::get('/proyek/{order}/dokumen/{document}', [ClientProjectController::class, 'showDocument'])->name('projects.documents.show');
+        Route::post('/proyek/{order}/dokumen', [ClientDocumentController::class, 'upload'])->name('projects.documents.upload');
     });
 });

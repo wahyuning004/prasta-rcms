@@ -20,7 +20,7 @@
         .sidebar-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased selection:bg-blue-600 selection:text-white flex h-screen overflow-hidden">
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-blue-600 selection:text-white min-h-screen flex flex-col lg:flex-row overflow-x-hidden">
 
 @php
     $hasGovRevisionNote = $serviceResult && str_contains($serviceResult->notes ?? '', '[Catatan Instansi via Legal ke Dokumen]');
@@ -138,9 +138,9 @@
     </aside>
 
     <!-- Main Content Area Legal -->
-    <main class="flex-1 flex flex-col h-screen overflow-hidden bg-slate-50/60">
+    <main class="flex-1 min-w-0 min-h-screen flex flex-col bg-slate-50/60">
         <!-- Header Legal -->
-        <header class="h-20 bg-white border-b border-slate-200 flex items-center justify-between px-8 shrink-0 relative z-10">
+        <header class="h-20 bg-white border-b border-slate-200 flex items-center justify-between px-8 shrink-0 sticky top-0 z-20">
             <div class="flex items-center gap-4">
                 <a href="{{ route('legal.dashboard') }}" class="p-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition" title="Kembali ke Dashboard Legalitas">
                     <i data-lucide="arrow-left" class="w-5 h-5"></i>
@@ -175,7 +175,7 @@
         @include('officer.partials.alerts')
 
         <!-- Scrollable Content Legal -->
-        <div class="flex-1 overflow-y-auto p-8 space-y-6 sidebar-scroll">
+        <div class="flex-1 p-8 space-y-6">
 
             <!-- Banner Alur Tugas Legal -->
             <div class="bg-white rounded-3xl p-6 border border-sky-100 shadow-sm relative overflow-hidden">
@@ -547,10 +547,10 @@
     @include('officer.partials.sidebar')
 
     <!-- Main Content Area Officer -->
-    <main class="flex-1 flex flex-col h-screen overflow-hidden bg-slate-50/60">
+    <main class="flex-1 min-w-0 min-h-screen flex flex-col bg-slate-50/60">
 
         <!-- Header Officer -->
-        <header class="h-20 bg-white border-b border-slate-200 flex items-center justify-between px-8 shrink-0 relative z-10">
+        <header class="h-20 bg-white border-b border-slate-200 flex items-center justify-between px-8 shrink-0 sticky top-0 z-20">
             <div class="flex items-center gap-4">
                 <a href="{{ route('officer.projects') }}" class="p-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition" title="Kembali ke Pemantauan Proyek">
                     <i data-lucide="arrow-left" class="w-5 h-5"></i>
@@ -584,7 +584,7 @@
         @include('officer.partials.alerts')
 
         <!-- Scrollable Content Officer -->
-        <div class="flex-1 overflow-y-auto p-8 space-y-6 sidebar-scroll">
+        <div class="flex-1 p-8 space-y-6">
 
             <!-- Banner Alur Tugas Document Officer -->
             <div class="bg-white rounded-3xl p-6 border border-blue-100 shadow-sm relative overflow-hidden">
